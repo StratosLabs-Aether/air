@@ -1,0 +1,80 @@
+#! markdown.ind
+#! Minimal markdown-to-HTML converter for Indent
+
+fun Escape text
+    var s1 = replace(text, "&", "&amp;")
+    var s2 = replace(s1, "<", "&lt;")
+    give replace(s2, ">", "&gt;")
+
+fun Inline text
+    var s = text
+    #! Bold **text**
+    var partsB = split(s, "**")
+    if len(partsB) >= 3
+        s is partsB[0] + "<strong>" + partsB[1] + "</strong>"
+        var rest dynamic = []
+        var i int = 2
+        repeat while i < len(partsB)
+            rest is rest + [partsB[i]]
+            i is i + 1
+        s is s + join(rest, "**")
+    #! Italic *text*
+    var partsI = split(s, "*")
+    if len(partsI) >= 3
+        s is partsI[0] + "<em>" + partsI[1] + "</em>"
+        var restI dynamic = []
+        var j int = 2
+        repeat while j < len(partsI)
+            restI is restI + [partsI[j]]
+            j is j + 1
+        s is s + join(restI, "*")
+    #! Code `text`
+    var partsC = split(s, "`")
+    if len(partsC) >= 3
+        s is partsC[0] + "<code>" + partsC[1] + "</code>"
+        var restC dynamic = []
+        var k int = 2
+        repeat while k < len(partsC)
+            restC is restC + [partsC[k]]
+            k is k + 1
+        s is s + join(restC, "`")
+    give s
+
+fun Render text
+    var out dynamic = []
+    var lines = split(text, "\n")
+    var inList = false
+    repeat line in lines
+        var t = line
+        if starts_with(t, "# ")
+            if inList
+                out is out + ["</ul>"]
+                inList is false
+            out is out + ["<h1>" + Inline(slice(t, 2, len(t))) + "</h1>"]
+        or starts_with(t, "## ")
+            if inList
+                out is out + ["</ul>"]
+                inList is false
+            out is out + ["<h2>" + Inline(slice(t, 3, len(t))) + "</h2>"]
+        or starts_with(t, "### ")
+            if inList
+                out is out + ["</ul>"]
+                inList is false
+            out is out + ["<h3>" + Inline(slice(t, 4, len(t))) + "</h3>"]
+        or starts_with(t, "- ")
+            if not inList
+                out is out + ["<ul>"]
+                inList is true
+            out is out + ["<li>" + Inline(slice(t, 2, len(t))) + "</li>"]
+        or len(trim(t)) == 0
+            if inList
+                out is out + ["</ul>"]
+                inList is false
+        otherwise
+            if inList
+                out is out + ["</ul>"]
+                inList is false
+            out is out + ["<p>" + Inline(t) + "</p>"]
+    if inList
+        out is out + ["</ul>"]
+    give join(out, "\n")

@@ -1,0 +1,28 @@
+#! cookie.ind
+#! HTTP cookie parsing for Indent
+
+fun Parse header
+    var result dynamic = {}
+    var pairs = split(header, ";")
+    repeat pair in pairs
+        var t = trim(pair)
+        if len(t) == 0
+            next
+        if contains(t, "=")
+            var eq = find(t, "=")
+            var key = trim(slice(t, 0, eq))
+            var value = trim(slice(t, eq + 1, len(t)))
+            result[key] is value
+    give result
+
+fun Stringify cookies
+    var out dynamic = []
+    var keysList = keys(cookies)
+    repeat k in keysList
+        out is out + [k + "=" + cookies[k]]
+    give join(out, "; ")
+
+fun Get cookies name default
+    if has_key(cookies, name)
+        give cookies[name]
+    give default

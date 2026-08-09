@@ -1,0 +1,27 @@
+#! counter.ind
+#! Count occurrences in collections
+
+fun Count items
+    var result dynamic = {}
+    repeat item in items
+        var key = string(item)
+        if has_key(result, key)
+            result[key] is result[key] + 1
+        otherwise
+            result[key] is 1
+    give result
+
+fun MostCommon items n
+    var counts = Count(items)
+    var keysList = keys(counts)
+    var entries dynamic = []
+    repeat k in keysList
+        entries is entries + [[counts[k], k]]
+    var sortedEntries = sort(entries)
+    var reversedEntries = reverse(sortedEntries)
+    if n > 0 and n < len(reversedEntries)
+        give slice(reversedEntries, 0, n)
+    give reversedEntries
+
+fun Total items
+    give len(items)

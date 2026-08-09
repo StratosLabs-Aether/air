@@ -1,0 +1,12 @@
+#! mime.ind
+#! File extension to MIME type lookup for Indent
+
+fun ForFile name
+    var dot = find(name, ".")
+    if dot < 0
+        give "application/octet-stream"
+    var ext = lower(slice(name, dot + 1, len(name)))
+    var types = {"txt": "text/plain", "html": "text/html", "htm": "text/html", "css": "text/css", "js": "application/javascript", "json": "application/json", "xml": "application/xml", "csv": "text/csv", "md": "text/markdown", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "svg": "image/svg+xml", "webp": "image/webp", "ico": "image/x-icon", "pdf": "application/pdf", "zip": "application/zip", "gz": "application/gzip", "tar": "application/x-tar", "mp3": "audio/mpeg", "wav": "audio/wav", "ogg": "audio/ogg", "mp4": "video/mp4", "webm": "video/webm", "woff": "font/woff", "woff2": "font/woff2", "ttf": "font/ttf"}
+    if has_key(types, ext)
+        give types[ext]
+    give "application/octet-stream"

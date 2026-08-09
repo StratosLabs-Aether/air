@@ -1,0 +1,27 @@
+#! htmltable.ind
+#! HTML table generation for Indent
+
+fun Table headers rows
+    var out string = "<table>\n<thead><tr>"
+    repeat h in headers
+        out is out + "<th>" + h + "</th>"
+    out is out + "</tr></thead>\n<tbody>"
+    repeat row in rows
+        out is out + "\n<tr>"
+        repeat cell in row
+            out is out + "<td>" + cell + "</td>"
+        out is out + "</tr>"
+    out is out + "\n</tbody></table>"
+    give out
+
+fun TableFromDicts records
+    if len(records) == 0
+        give "<table></table>"
+    var headers = keys(records[0])
+    var rows dynamic = []
+    repeat rec in records
+        var row dynamic = []
+        repeat h in headers
+            row is row + [string(rec[h])]
+        rows is rows + [row]
+    give Table(headers, rows)

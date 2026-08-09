@@ -1,0 +1,23 @@
+#! slug.ind
+#! URL slugification utilities for Indent
+
+fun Slugify text
+    var s string = lower(text)
+    var slug string = ""
+    var chars string = "abcdefghijklmnopqrstuvwxyz0123456789-"
+    var i int = 0
+    repeat while i < len(s)
+        var c string = s[i]
+        if contains(chars, c)
+            slug is slug + c
+        otherwise
+            if len(slug) > 0
+                if not ends_with(slug, "-")
+                    slug is slug + "-"
+        i is i + 1
+    #! Strip leading/trailing dashes
+    repeat while starts_with(slug, "-")
+        slug is slice(slug, 1, len(slug))
+    repeat while ends_with(slug, "-")
+        slug is slice(slug, 0, len(slug) - 1)
+    give slug

@@ -1,0 +1,19 @@
+#! temp.ind
+#! Temporary file helpers for Indent
+
+fun Dir
+    give os_getenv("TMPDIR", "/tmp")
+
+fun Path prefix
+    give Dir() + "/" + prefix + uuid()
+
+fun Write prefix content
+    var path = Path(prefix)
+    file_write_text(path, content)
+    give path
+
+fun Read path
+    give file_read_text(path)
+
+fun Remove path
+    os_remove(path)

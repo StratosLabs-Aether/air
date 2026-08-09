@@ -1,0 +1,32 @@
+#! lev.ind
+#! Levenshtein distance for Indent
+
+fun Distance a b
+    var la int = len(a)
+    var lb int = len(b)
+    var prev dynamic = []
+    var i int = 0
+    repeat while i <= lb
+        prev is prev + [i]
+        i is i + 1
+    var j int = 1
+    repeat while j <= la
+        var curr dynamic = [j]
+        var k int = 1
+        repeat while k <= lb
+            var cost int = 0
+            if a[j - 1] != b[k - 1]
+                cost is 1
+            var del int = prev[k] + 1
+            var ins int = curr[k - 1] + 1
+            var sub int = prev[k - 1] + cost
+            var m int = del
+            if ins < m
+                m is ins
+            if sub < m
+                m is sub
+            curr is curr + [m]
+            k is k + 1
+        prev is curr
+        j is j + 1
+    give prev[lb]

@@ -1,0 +1,94 @@
+# AIR Registry
+
+Package registry for the **AIR** package manager (Indent's pip).
+
+## Install
+```bash
+air install <package>
+```
+
+## Available Packages (47)
+
+### Core Utilities
+| Package | Description |
+|---|---|
+| `slug` | URL slugification |
+| `textwrap` | Text wrapping, filling, centering |
+| `roman` | Roman numeral conversion |
+| `lev` | Levenshtein string distance |
+| `base` | Base conversion (bin/oct/hex, radix 2-36) |
+| `diff` | Line-based diff (LCS) and similarity |
+| `chunk` | List chunking and sliding windows |
+| `search` | Binary and linear search |
+
+### Data Structures
+| Package | Description |
+|---|---|
+| `stack` | LIFO stack (immutable ops) |
+| `queue` | FIFO queue (immutable ops) |
+| `linkedlist` | Persistent linked list |
+| `lru` | LRU cache |
+| `heap` | Min-heap |
+| `counter` | Count occurrences, most-common items |
+
+### Math & Stats
+| Package | Description |
+|---|---|
+| `stats` | Mean, median, mode, variance, stddev |
+| `matrix` | Matrix add, multiply, transpose, identity |
+| `vector` | Vector add, dot, magnitude, normalize |
+| `fraction` | Fraction (rational) arithmetic |
+| `units` | Unit conversion |
+
+### Text & Encoding
+| Package | Description |
+|---|---|
+| `markdown` | Markdown to HTML |
+| `htmltable` | HTML table generation |
+| `asciitable` | Plain-text table formatting |
+| `xml` | Minimal XML parser |
+| `yaml` | Minimal YAML-subset parser |
+| `jsonptr` | JSON Pointer (RFC 6901) |
+| `csv` | CSV parsing and generation |
+| `html` | HTML templating & builder |
+| `ansi` | ANSI terminal colors |
+
+### Files & Config
+| Package | Description |
+|---|---|
+| `env` | `.env` file loader |
+| `config` | INI-style config parser |
+| `jsondb` | JSON file database |
+| `temp` | Temporary file helpers |
+| `filelock` | File-based locking |
+| `globx` | Glob pattern matching |
+| `mime` | File extension to MIME type |
+
+### System & CLI
+| Package | Description |
+|---|---|
+| `args` | CLI argument parser |
+| `logger` | Leveled logging |
+| `progress` | Terminal progress bars |
+| `timer` | Stopwatch & benchmarking |
+| `retry` | Retry with error handling |
+| `password` | Password & PIN generation |
+| `semver` | Semantic version compare |
+
+### Web & More
+| Package | Description |
+|---|---|
+| `url` | URL encoding/decoding |
+| `cookie` | HTTP cookie parse/serialize |
+| `colors` | Named colors + hex/RGB |
+| `agame` | 2D game helper API |
+| `discord` | Discord bot library 3.0 |
+
+## Adding a Package
+1. Add `yourpkg.ind` to `packages/`
+2. Compute its hash: `sha256sum packages/yourpkg.ind`
+3. Add a line to `packages/index.txt`:
+   ```
+   yourpkg|./yourpkg.ind|<sha256>|Short description
+   ```
+4. Commit and push.

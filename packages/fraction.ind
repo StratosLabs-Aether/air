@@ -1,0 +1,46 @@
+#! fraction.ind
+#! Fraction arithmetic for Indent
+#! Fractions are represented as {"num": n, "den": d}
+
+fun Gcd a b
+    var x = a
+    var y = b
+    if x < 0
+        x is -x
+    if y < 0
+        y is -y
+    repeat while y != 0
+        var t = y
+        y is x % y
+        x is t
+    give x
+
+fun New num den
+    if den == 0
+        err "fraction.New: zero denominator"
+    var g = Gcd(num, den)
+    give {"num": div_int(num, g), "den": div_int(den, g)}
+
+fun Add a b
+    var num = a["num"] * b["den"] + b["num"] * a["den"]
+    var den = a["den"] * b["den"]
+    give New(num, den)
+
+fun Subtract a b
+    var num = a["num"] * b["den"] - b["num"] * a["den"]
+    var den = a["den"] * b["den"]
+    give New(num, den)
+
+fun Multiply a b
+    give New(a["num"] * b["num"], a["den"] * b["den"])
+
+fun Divide a b
+    give New(a["num"] * b["den"], a["den"] * b["num"])
+
+fun ToFloat f
+    give f["num"] / f["den"]
+
+fun ToString f
+    if f["den"] == 1
+        give string(f["num"])
+    give string(f["num"]) + "/" + string(f["den"])

@@ -1,0 +1,38 @@
+#! linkedlist.ind
+#! Persistent linked list for Indent (lists are immutable — every op returns a new list)
+
+fun New
+    give []
+
+fun Cons value rest
+    give [value] + rest
+
+fun Head list
+    if len(list) == 0
+        err "linkedlist.Head: empty list"
+    give list[0]
+
+fun Tail list
+    if len(list) == 0
+        err "linkedlist.Tail: empty list"
+    give remove(list, list[0])
+
+fun Append list value
+    give append(list, value)
+
+fun Prepend list value
+    give [value] + list
+
+fun Size list
+    give len(list)
+
+fun IsEmpty list
+    give len(list) == 0
+
+fun ToList list
+    give list
+
+fun Nth list n
+    if n < 0 or n >= len(list)
+        err "linkedlist.Nth: index out of range"
+    give list[n]

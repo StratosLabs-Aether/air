@@ -1,0 +1,28 @@
+#! lru.ind
+#! LRU cache for Indent
+
+fun New capacity
+    give {"capacity": capacity, "data": {}}
+
+fun Get cache key
+    var data = cache["data"]
+    if has_key(data, key)
+        give dict_get(data, key)
+    give empty
+
+fun Put cache key value
+    var data = cache["data"]
+    data[key] is value
+    cache["data"] is data
+    give cache
+
+fun Contains cache key
+    var data = cache["data"]
+    give has_key(data, key)
+
+fun Size cache
+    give len(cache["data"])
+
+fun Clear cache
+    cache["data"] is {}
+    give cache

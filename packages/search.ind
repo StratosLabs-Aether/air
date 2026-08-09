@@ -1,0 +1,24 @@
+#! search.ind
+#! Binary search for sorted lists
+
+fun BinarySearch items target
+    var lo int = 0
+    var hi int = len(items) - 1
+    repeat while lo <= hi
+        var sum = lo + hi
+        var mid = div_int sum 2
+        if items[mid] == target
+            give mid
+        if items[mid] < target
+            lo is mid + 1
+        otherwise
+            hi is mid - 1
+    give -1
+
+fun LinearSearch items target
+    var i int = 0
+    repeat while i < len(items)
+        if items[i] == target
+            give i
+        i is i + 1
+    give -1

@@ -1,0 +1,27 @@
+#! textwrap.ind
+#! Text wrapping utilities for Indent
+
+fun Wrap text width
+    var lines dynamic = []
+    var words dynamic = split(text, " ")
+    var current string = ""
+    repeat word in words
+        if len(current) == 0
+            current is word
+        or len(current) + 1 + len(word) <= width
+            current is current + " " + word
+        otherwise
+            lines is lines + [current]
+            current is word
+    if len(current) > 0
+        lines is lines + [current]
+    give lines
+
+fun Fill text width
+    give join(Wrap(text, width), "\n")
+
+fun Center text width
+    var pad int = (width - len(text)) / 2
+    if pad < 0
+        pad is 0
+    give pad_left(pad_right(text, pad + len(text), " "), pad + pad + len(text), " ")

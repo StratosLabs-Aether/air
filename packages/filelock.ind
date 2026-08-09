@@ -1,0 +1,19 @@
+#! filelock.ind
+#! Simple file lock for Indent
+
+fun Lock path
+    var lockPath = path + ".lock"
+    if os_exists(lockPath)
+        give false
+    file_write_text(lockPath, string(time_now()))
+    give true
+
+fun Unlock path
+    var lockPath = path + ".lock"
+    if os_exists(lockPath)
+        os_remove(lockPath)
+        give true
+    give false
+
+fun IsLocked path
+    give os_exists(path + ".lock")

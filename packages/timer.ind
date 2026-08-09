@@ -1,0 +1,20 @@
+#! timer.ind
+#! Stopwatch / benchmarking for Indent
+
+fun Now
+    give time_perf_counter()
+
+fun Start
+    give {"start": time_perf_counter()}
+
+fun Elapsed timer
+    give time_perf_counter() - timer["start"]
+
+fun Measure iterations fn
+    var start = time_perf_counter()
+    var i int = 0
+    repeat while i < iterations
+        fn()
+        i is i + 1
+    var elapsed = time_perf_counter() - start
+    give {"total": elapsed, "avg": elapsed / iterations, "iterations": iterations}

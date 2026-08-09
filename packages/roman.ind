@@ -1,0 +1,32 @@
+#! roman.ind
+#! Roman numeral conversion for Indent
+
+fun ToRoman n
+    if n < 1 or n > 3999
+        err "roman.ToRoman expects 1..3999"
+    var numerals dynamic = [["M", 1000], ["CM", 900], ["D", 500], ["CD", 400], ["C", 100], ["XC", 90], ["L", 50], ["XL", 40], ["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]]
+    var result string = ""
+    var value int = n
+    repeat pair in numerals
+        var sym string = pair[0]
+        var val int = pair[1]
+        repeat while value >= val
+            result is result + sym
+            value is value - val
+    give result
+
+fun FromRoman text
+    var values dynamic = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    var total int = 0
+    var prev int = 0
+    var i int = len(text) - 1
+    repeat while i >= 0
+        var c string = upper(text[i])
+        var val int = values[c]
+        if val < prev
+            total is total - val
+        otherwise
+            total is total + val
+        prev is val
+        i is i - 1
+    give total

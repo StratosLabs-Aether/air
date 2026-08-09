@@ -1,8 +1,48 @@
 # name|source|sha256|description
-colors|./colors.ind|c246c3f10a48872d747dd1b71cbf4a5544ec4835f87ae634e5cf20d580b20b89|Basic color constants for demos
-agame|./agame.ind|4451f0a95aeccc17291104b6ce6d4757cd574d324bd1def992bab68c5b4f7daa|Starter 2D game API for Indent
-html|./html.ind|d060117031040f6a08de6b33b9022467a508f3731a95c6c66c0fc3fc336e757d|HTML templating, builder, and page generation helpers
-csv|./csv.ind|6c76ad8c74acd614d67ff8fc63d0dcab2bdba6e0241fe17a62d6e5349c6bc5ea|CSV parsing, generation, and dict conversion
-jsondb|./jsondb.ind|2597d4fc4601f2554aeb1f4495c071307a4164df4dd11c5b6564370cd734dcdc|JSON file-based database with find, add, update, delete
-config|./config.ind|7a9b6109465bd7967bd71eda8b82efe4e36c01993f40025f2a6b29234458b432|INI-style config file parser
+agame|./agame.ind|e7b15de1be6f1f717ce6972a3b56b73559c188879503dae68b95092a991bc67a|2D game helper API — entities, collision, lerp, tile math
+ansi|./ansi.ind|f6644065ecc258bbd8a49df167000c422bcd4479fd66e45aa8559b08c8736bef|ANSI terminal color codes
+args|./args.ind|fa72b3d384c8226ca3793298e96a3989a110b5eb1c4dece8183cf2e0da38d641|CLI argument parser (flags, --key=value, positional)
+asciitable|./asciitable.ind|c4d806d50aa38965f436a04c840ae03713d3e4261adf41b90ff87e6694eccd94|Plain-text table formatting
+base|./base.ind|591a855e7faa7231a5d1ae0a663f7a400a8db359e7ef5d5643472dbdb1c59230|Base conversion (bin/oct/hex, radix 2-36)
+chunk|./chunk.ind|617f17d2a876e0c61cc0c82788325e634fd4dfcfe54137b7d4abe30681516e3e|List chunking and sliding windows
+colors|./colors.ind|49204d0a9bb4c29018baea8cfd812fd152c2309c4b3b5e0a25cf2e589879b5bd|Named color constants + hex/RGB conversion
+config|./config.ind|7a9b6109465bd7967bd71eda8b82efe4e36c01993f40025f2a6b29234458b432|INI-style config parser
+cookie|./cookie.ind|a47a6e7edf6df9b0b54804f18910c180214bfc2e0d7b78b40a46e71d3a5b140c|HTTP cookie parsing and serialization
+counter|./counter.ind|2004ea2e2bd066e1a1dec8b8421e8b404af3e33f034b8b6fa7d2d921d4ea20e7|Count occurrences, most-common items
+csv|./csv.ind|6c76ad8c74acd614d67ff8fc63d0dcab2bdba6e0241fe17a62d6e5349c6bc5ea|CSV parsing and generation
+diff|./diff.ind|c5e0e996dbd5648adb91a4aee174c815646915aeb5c643f41edb95719b9a7509|Line-based diff (LCS) and similarity
 discord|./discord.ind|98b18c5b0b5c8504461c8a4c01fe1d4f083fa4a70933bd5e4046ed9aadd73d57|Discord bot library 3.0 — monitoring, audit log, message cache
+env|./env.ind|6de2724f633804bc5b33c1a62defd5960c15c9b02ad96ff92230715cd4d19cc7|.env file loader
+filelock|./filelock.ind|ea5a271ae425c1df08a85927b231588521fc3325424c3445c5553a4e352d8655|Simple file-based locking
+fraction|./fraction.ind|9fcd637e40f106810098eaa39f2d58fde57f65f415bdd5e1fccfeee4209049ee|Fraction arithmetic (rational numbers)
+globx|./globx.ind|07fd241b3047492de7828269118c52e4708144089771f69618e3d26f41ed74df|Glob pattern matching (* and ?)
+heap|./heap.ind|4998bee5d5185fdd1c005d488a954ad72a7c3c4886f4ba6da5f4ebc0d8dc1545|Min-heap (push/pop smallest)
+html|./html.ind|d060117031040f6a08de6b33b9022467a508f3731a95c6c66c0fc3fc336e757d|HTML templating, builder, and page generation helpers
+htmltable|./htmltable.ind|540318be28982b34c90dcb9e4ed673a36708e6199991e95840e9a5a1d8e82398|HTML table generation from headers/rows or dicts
+jsondb|./jsondb.ind|2597d4fc4601f2554aeb1f4495c071307a4164df4dd11c5b6564370cd734dcdc|JSON file-based database with find, add, update, delete
+jsonptr|./jsonptr.ind|9553d94153df865ffc086d62b492bb3701bda82ebf890a86a202246c3b98e87d|JSON Pointer (RFC 6901) navigation
+lev|./lev.ind|49d083b47e4bfc8b8bb740336176b7e50bbc084e39ebed13125ac3ad36755b59|Levenshtein string distance
+linkedlist|./linkedlist.ind|f6ca22e65159bc085863f060ba96b11e1267b2a01ba03dfa1cd24cfc9c967f0c|Persistent linked list (immutable ops)
+logger|./logger.ind|bfd92b5f6021098d982ebaa91fa93de0e2ee9ea958af922fb83224ed0f5440ca|Leveled logging (debug/info/warn/error)
+lru|./lru.ind|cc0944288d8e901ff113158fb163f3552951ca935ffc6f73652fd3b7b9754b2f|LRU cache
+markdown|./markdown.ind|f91929ac2951d209b5966428f043388a52bd9a83290896d74b5b29a9d6ff2d08|Minimal markdown-to-HTML converter
+matrix|./matrix.ind|6390e6e93a721a95d280cf9ce5ea4890c93ea8f98bd183bce81e35f7d8888cf9|Matrix operations (add, multiply, transpose, identity)
+mime|./mime.ind|e1ed17ce86e9de022a713aea9be1741e3ceddcede1c351524bf3cf07fa331aa4|File extension to MIME type lookup
+password|./password.ind|6cce0c83d0036f68e53a50fd7d14fb0f6ca676b309876104cad2e587dd6366b9|Random password and PIN generation
+progress|./progress.ind|654d6b7aaffb02f811cedb67622add7992de4e4202a48db6685f4a033a25fb73|Terminal progress bars
+queue|./queue.ind|655339f48ec8c23f969ec1f84b44f0bef198c6c3724d48df3f33200e23b670f9|FIFO queue (immutable ops)
+retry|./retry.ind|b9d2026a096da2b07084467e57964691e7af7936da5d6762c5b2652a2e70df3a|Retry a function with error handling
+roman|./roman.ind|b5826c07aec9c558c4769b81bf98f5c7b503822d3c60a54b6e1b639b54313dba|Roman numeral conversion
+search|./search.ind|5509fb3dd7abad3e91b4ae9a5610e2cdf7df0958111fdc23234ce652f755edf8|Binary and linear search
+semver|./semver.ind|8125a935cbeec9491e4552105cb0e1c70edfcfc079f7ede5aef01fba41cfbe00|Semantic version parse and comparison
+slug|./slug.ind|08190d44ed1055769ccc7357087c6a631fed93d184305d16a5df683e6a80e1e4|URL slugification
+stack|./stack.ind|ff70e5271a65ac231c93404ff4f02096c9aac5afa77b466b3fbca91743ba3432|LIFO stack (immutable ops)
+stats|./stats.ind|98f36206ab54ccfc908baa6d19c157d52bb9c3af75141a9cebdf6b9128dcbc35|Statistics — mean, median, mode, variance, stddev
+temp|./temp.ind|e1b4671c5b0810e9f743775a325e859c36d1361782e5b3ecfcd272269de9b554|Temporary file helpers
+textwrap|./textwrap.ind|0909b0dbf7abd3a615a2aac21e513a9ee0eefd949d1dbcdcd8dadfef274dc291|Text wrapping, filling, centering
+timer|./timer.ind|c735cbe54bea072803c9f19684508577140aa65112a0a8c8c73c727ae0309589|Stopwatch and benchmarking
+units|./units.ind|d9dbb90dca68e8b0726e48a8cd928f5c3608d6d6ba08c751493cfbfd19406940|Unit conversion (length, temp, weight, volume, bytes)
+url|./url.ind|fe93f04564d6dc0da76f2ddd5431c3546f603cf9cec4676bf24c30eb30fc3706|URL encoding/decoding
+vector|./vector.ind|f8f06a65e606ab902f17360ffb4e5f42392402749a909080008751aab52567cf|Vector math (add, dot, magnitude, normalize)
+xml|./xml.ind|3369e360774a3cdf39fafbc102aedbd1fe08eee03812cbf8e57e9ea8491d1af7|Minimal XML tag parser
+yaml|./yaml.ind|5504ee7730870ead90f4fdb8b133726755da12010b1eed2bba5a7145210edf6f|Minimal YAML-subset parser

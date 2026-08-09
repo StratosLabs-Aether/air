@@ -1,0 +1,18 @@
+#! progress.ind
+#! Terminal progress bar for Indent
+
+fun Bar current total width
+    if total <= 0
+        give ""
+    var pct = (current * 100) / total
+    var filled = (current * width) / total
+    var bar string = "["
+    var i int = 0
+    repeat while i < width
+        if i < filled
+            bar is bar + "="
+        otherwise
+            bar is bar + " "
+        i is i + 1
+    bar is bar + "] " + string(pct) + "%"
+    give bar

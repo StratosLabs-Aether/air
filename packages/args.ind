@@ -1,0 +1,46 @@
+#! args.ind
+#! Simple CLI argument parser for Indent
+
+fun Parse argv
+    var result dynamic = {"flags": {}, "positional": []}
+    var i int = 0
+    repeat while i < len(argv)
+        var arg = argv[i]
+        if starts_with(arg, "--")
+            var body = slice(arg, 2, len(arg))
+            if contains(body, "=")
+                var eq = find(body, "=")
+                var key = slice(body, 0, eq)
+                var value = slice(body, eq + 1, len(body))
+                var flags = result["flags"]
+                flags[key] is value
+                result["flags"] is flags
+            otherwise
+                var flags2 = result["flags"]
+                flags2[body] is true
+                result["flags"] is flags2
+        or starts_with(arg, "-")
+            var flag = slice(arg, 1, len(arg))
+            if i + 1 < len(argv)
+                var flags3 = result["flags"]
+                flags3[flag] is argv[i + 1]
+                result["flags"] is flags3
+                i is i + 1
+            otherwise
+                var flags4 = result["flags"]
+                flags4[flag] is true
+                result["flags"] is flags4
+        otherwise
+            var pos = result["positional"]
+            pos is pos + [arg]
+            result["positional"] is pos
+        i is i + 1
+    give result
+
+fun Has flags name
+    give has_key(flags, name)
+
+fun Get flags name default
+    if has_key(flags, name)
+        give flags[name]
+    give default

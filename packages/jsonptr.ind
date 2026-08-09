@@ -1,0 +1,21 @@
+#! jsonptr.ind
+#! JSON Pointer (RFC 6901) utilities for Indent
+
+fun Get data pointer
+    if pointer == ""
+        give data
+    if not starts_with(pointer, "/")
+        err "jsonptr.Get: pointer must start with /"
+    var tokens = split(slice(pointer, 1, len(pointer)), "/")
+    var current = data
+    repeat token in tokens
+        var unescaped = replace(replace(token, "~1", "/"), "~0", "~")
+        current is current[unescaped]
+    give current
+
+fun Has data pointer
+    do:
+        var v = Get(data, pointer)
+        give true
+    catch as e:
+        give false

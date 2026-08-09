@@ -1,0 +1,32 @@
+#! ansi.ind
+#! ANSI terminal color codes for Indent
+
+fun Red text
+    give "\033[31m" + text + "\033[0m"
+
+fun Green text
+    give "\033[32m" + text + "\033[0m"
+
+fun Yellow text
+    give "\033[33m" + text + "\033[0m"
+
+fun Blue text
+    give "\033[34m" + text + "\033[0m"
+
+fun Magenta text
+    give "\033[35m" + text + "\033[0m"
+
+fun Cyan text
+    give "\033[36m" + text + "\033[0m"
+
+fun Bold text
+    give "\033[1m" + text + "\033[0m"
+
+fun Dim text
+    give "\033[2m" + text + "\033[0m"
+
+fun Underline text
+    give "\033[4m" + text + "\033[0m"
+
+fun Reset text
+    give "\033[0m" + text

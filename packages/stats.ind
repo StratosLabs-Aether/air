@@ -1,0 +1,64 @@
+#! stats.ind
+#! Statistics utilities for Indent
+
+fun Mean items
+    if len(items) == 0
+        err "stats.Mean: empty list"
+    var total = 0
+    repeat item in items
+        total is total + item
+    give total / len(items)
+
+fun Median items
+    if len(items) == 0
+        err "stats.Median: empty list"
+    var sortedList = sort(items)
+    var n = len(sortedList)
+    if n % 2 == 1
+        var mid = div_int n 2
+        give sortedList[mid]
+    otherwise
+        var mid1 = n / 2 - 1
+        var mid2 = n / 2
+        give (sortedList[mid1] + sortedList[mid2]) / 2
+
+fun Mode items
+    if len(items) == 0
+        err "stats.Mode: empty list"
+    var counts dynamic = {}
+    repeat item in items
+        var key string = string(item)
+        if has_key(counts, key)
+            counts[key] is counts[key] + 1
+        otherwise
+            counts[key] is 1
+    var bestKey string = ""
+    var bestCount int = 0
+    var klist = keys(counts)
+    repeat key in klist
+        if counts[key] > bestCount
+            bestCount is counts[key]
+            bestKey is key
+    give bestKey
+
+fun Variance items
+    if len(items) < 2
+        err "stats.Variance: need at least 2 items"
+    var mean = Mean(items)
+    var total = 0
+    repeat item in items
+        var diff = item - mean
+        total is total + diff * diff
+    give total / (len(items) - 1)
+
+fun StdDev items
+    give math_sqrt(Variance(items))
+
+fun Min items
+    give min(items)
+
+fun Max items
+    give max(items)
+
+fun Sum items
+    give sum(items)

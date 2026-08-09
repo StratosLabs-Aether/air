@@ -1,0 +1,18 @@
+#! heap.ind
+#! Min-heap for Indent
+
+fun Push heap value
+    give append(heap, value)
+
+fun Pop heap
+    if len(heap) == 0
+        err "heap.Pop: empty heap"
+    #! Find index of min value
+    var best int = 0
+    var i int = 1
+    repeat while i < len(heap)
+        if heap[i] < heap[best]
+            best is i
+        i is i + 1
+    var value = heap[best]
+    give [value, remove(heap, value)]

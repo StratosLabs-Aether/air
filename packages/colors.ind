@@ -1,8 +1,71 @@
-#! colors.ath
-#! Color utilities for Aether-2
+#! colors.ind
+#! Named color constants for Indent
+
+get FromString from base
+get ToString from base
+
+
+fun Red
+    give "#ff0000"
+
+fun Green
+    give "#00ff00"
+
+fun Blue
+    give "#0000ff"
+
+fun White
+    give "#ffffff"
+
+fun Black
+    give "#000000"
+
+fun Yellow
+    give "#ffff00"
+
+fun Cyan
+    give "#00ffff"
+
+fun Magenta
+    give "#ff00ff"
+
+fun Orange
+    give "#ffa500"
+
+fun Purple
+    give "#800080"
+
+fun Gray
+    give "#808080"
+
+fun Pink
+    give "#ffc0cb"
+
+fun Brown
+    give "#a52a2a"
+
+fun Lime
+    give "#00ff00"
+
+fun Teal
+    give "#008080"
+
+fun Navy
+    give "#000080"
 
 fun HexToRGB hex
-    give hex
+    var h = replace(hex, "#", "")
+    if len(h) == 3
+        var r = FromString(slice(h, 0, 1) + slice(h, 0, 1), 16)
+        var g = FromString(slice(h, 1, 2) + slice(h, 1, 2), 16)
+        var b = FromString(slice(h, 2, 3) + slice(h, 2, 3), 16)
+        give {"r": r, "g": g, "b": b}
+    if len(h) == 6
+        var r2 = FromString(slice(h, 0, 2), 16)
+        var g2 = FromString(slice(h, 2, 4), 16)
+        var b2 = FromString(slice(h, 4, 6), 16)
+        give {"r": r2, "g": g2, "b": b2}
+    give {"r": 0, "g": 0, "b": 0}
 
 fun RGBToHex r g b
-    give "#000000"
+    give "#" + ToString(r, 16) + ToString(g, 16) + ToString(b, 16)

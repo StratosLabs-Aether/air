@@ -1,0 +1,44 @@
+#! xml.ind
+#! Minimal XML parser for Indent
+
+fun DecodeEntities text
+    var s = replace(text, "&lt;", "<")
+    s is replace(s, "&gt;", ">")
+    s is replace(s, "&amp;", "&")
+    s is replace(s, "&quot;", "\"")
+    give replace(s, "&#39;", "'")
+
+fun Tags text
+    #! Returns list of tags as {"name":..., "attrs":..., "content":...}
+    var out dynamic = []
+    var remaining = text
+    repeat while contains(remaining, "<")
+        var openIdx = find(remaining, "<")
+        var closeIdx = find(remaining, ">")
+        if closeIdx < 0
+            stop
+        if slice(remaining, openIdx + 1, openIdx + 2) == "/"
+            remaining is slice(remaining, closeIdx + 1, len(remaining))
+            next
+        var tagText = slice(remaining, openIdx + 1, closeIdx)
+        var nameEnd = find(tagText, " ")
+        var name string = ""
+        var attrs string = ""
+        if nameEnd < 0
+            name is tagText
+        otherwise
+            name is slice(tagText, 0, nameEnd)
+            attrs is slice(tagText, nameEnd + 1, len(tagText))
+        var contentEnd = find(remaining, "</" + name + ">")
+        var content string = ""
+        if contentEnd < 0
+            content is ""
+        otherwise
+            content is slice(remaining, closeIdx + 1, contentEnd)
+        var tag dynamic = {"name": name, "attrs": attrs, "content": DecodeEntities(trim(content))}
+        out is out + [tag]
+        if contentEnd < 0
+            remaining is slice(remaining, closeIdx + 1, len(remaining))
+        otherwise
+            remaining is slice(remaining, contentEnd + len("</" + name + ">"), len(remaining))
+    give out

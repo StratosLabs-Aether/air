@@ -1,0 +1,50 @@
+#! vector.ind
+#! Vector math for Indent (vectors are lists of numbers)
+
+fun Add a b
+    if len(a) != len(b)
+        err "vector.Add: dimension mismatch"
+    var out dynamic = []
+    var i int = 0
+    repeat while i < len(a)
+        out is out + [a[i] + b[i]]
+        i is i + 1
+    give out
+
+fun Subtract a b
+    if len(a) != len(b)
+        err "vector.Subtract: dimension mismatch"
+    var out dynamic = []
+    var i int = 0
+    repeat while i < len(a)
+        out is out + [a[i] - b[i]]
+        i is i + 1
+    give out
+
+fun Scale v scalar
+    var out dynamic = []
+    repeat item in v
+        out is out + [item * scalar]
+    give out
+
+fun Dot a b
+    if len(a) != len(b)
+        err "vector.Dot: dimension mismatch"
+    var total = 0
+    var i int = 0
+    repeat while i < len(a)
+        total is total + a[i] * b[i]
+        i is i + 1
+    give total
+
+fun Magnitude v
+    var total = 0
+    repeat item in v
+        total is total + item * item
+    give math_sqrt(total)
+
+fun Normalize v
+    var mag = Magnitude(v)
+    if mag == 0
+        give v
+    give Scale(v, 1 / mag)

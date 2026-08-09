@@ -1,0 +1,13 @@
+#! retry.ind
+#! Retry helper for Indent
+
+fun WithRetries attempts fn
+    var last = empty
+    var i int = 0
+    repeat while i < attempts
+        do:
+            give fn()
+        catch as e:
+            last is e
+        i is i + 1
+    err "retry failed after " + string(attempts) + " attempts: " + string(last)

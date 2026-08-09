@@ -1,0 +1,26 @@
+#! stack.ind
+#! LIFO stack data structure for Indent
+
+fun New
+    give []
+
+fun Push stack item
+    give append(stack, item)
+
+#! Returns {"item": popped_value, "stack": new_stack} since lists are immutable.
+fun Pop stack
+    if len(stack) == 0
+        err "stack.Pop: empty stack"
+    var result = pop(stack)
+    give {"item": result["item"], "stack": result["list"]}
+
+fun Peek stack
+    if len(stack) == 0
+        err "stack.Peek: empty stack"
+    give stack[len(stack) - 1]
+
+fun IsEmpty stack
+    give len(stack) == 0
+
+fun Size stack
+    give len(stack)

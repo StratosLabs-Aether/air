@@ -1,103 +1,49 @@
-#! agame.ath
-#! Starter 2D game module for Aether
+#! agame.ind
+#! Starter 2D game helper API for Indent
 
-#! =========================
-#! Lifecycle
-#! =========================
+#! Simple math helpers for games
+fun Clamp value low high
+    if value < low
+        give low
+    or value > high
+        give high
+    otherwise
+        give value
 
-def.var: initialized
-    bool
-    false
+fun Lerp a b t
+    give a + (b - a) * t
 
-def.fun: Init
-    initialized is true
-    Give: bool
+fun Distance x1 y1 x2 y2
+    var dx = x2 - x1
+    var dy = y2 - y1
+    give math_sqrt(dx * dx + dy * dy)
 
+fun Wrap value min max
+    var range = max - min
+    var result = value - min
+    result is result % range
+    if result < 0
+        result is result + range
+    give result + min
 
-def.fun: Quit
-    initialized is false
-    Give: Empty
+#! Entity: a simple game object dict {"x":..,"y":..,"w":..,"h":..}
+fun NewEntity x y w h
+    give {"x": x, "y": y, "w": w, "h": h}
 
-#! =========================
-#! Display
-#! =========================
+fun Move entity dx dy
+    entity["x"] is entity["x"] + dx
+    entity["y"] is entity["y"] + dy
+    give entity
 
-def.var: WindowTitle
-    string
-    "Aether Game"
+fun Collides a b
+    if a["x"] < b["x"] + b["w"] and a["x"] + a["w"] > b["x"]
+        if a["y"] < b["y"] + b["h"] and a["y"] + a["h"] > b["y"]
+            give true
+    give false
 
-def.var: WindowWidth
-    int
-    800
+#! Tile math
+fun TileToWorld tileX tileY tileSize
+    give {"x": tileX * tileSize, "y": tileY * tileSize}
 
-def.var: WindowHeight
-    int
-    600
-
-def.fun: SetMode
-    def.var: width
-        int
-        800
-    def.var: height
-        int
-        600
-    WindowWidth is width
-    WindowHeight is height
-    Give: dictionary[string, int]
-
-
-def.fun: SetCaption
-    def.var: title
-        string
-        "Aether Game"
-    WindowTitle is title
-    Give: Empty
-
-#! =========================
-#! Events & Timing
-#! =========================
-
-def.fun: PollEvents
-    #! Runtime should return normalized event dictionaries
-    Give: list[dictionary[string, Any]]
-
-
-def.fun: Tick
-    def.var: fps
-        int
-        60
-    #! Runtime should cap frame rate and return delta milliseconds
-    Give: int
-
-#! =========================
-#! Drawing API (stubs)
-#! =========================
-
-def.fun: Fill
-    def.var: color
-        string
-        "#000000"
-    Give: Empty
-
-
-def.fun: DrawRect
-    def.var: x
-        int
-        0
-    def.var: y
-        int
-        0
-    def.var: width
-        int
-        10
-    def.var: height
-        int
-        10
-    def.var: color
-        string
-        "#ffffff"
-    Give: Empty
-
-
-def.fun: Present
-    Give: Empty
+fun WorldToTile x y tileSize
+    give {"x": div_int x tileSize, "y": div_int y tileSize}

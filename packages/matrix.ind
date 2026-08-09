@@ -1,0 +1,80 @@
+#! matrix.ind
+#! Matrix operations for Indent (matrices are lists of lists)
+
+fun Add a b
+    if len(a) != len(b)
+        err "matrix.Add: dimension mismatch"
+    var rows dynamic = []
+    var i int = 0
+    repeat while i < len(a)
+        if len(a[i]) != len(b[i])
+            err "matrix.Add: dimension mismatch"
+        var row dynamic = []
+        var j int = 0
+        repeat while j < len(a[i])
+            row is row + [a[i][j] + b[i][j]]
+            j is j + 1
+        rows is rows + [row]
+        i is i + 1
+    give rows
+
+fun Multiply a b
+    var m = len(a)
+    var n = len(b[0])
+    var p = len(b)
+    var rows dynamic = []
+    var i int = 0
+    repeat while i < m
+        var row dynamic = []
+        var j int = 0
+        repeat while j < n
+            var total = 0
+            var k int = 0
+            repeat while k < p
+                total is total + a[i][k] * b[k][j]
+                k is k + 1
+            row is row + [total]
+            j is j + 1
+        rows is rows + [row]
+        i is i + 1
+    give rows
+
+fun Transpose m
+    if len(m) == 0
+        give []
+    var cols dynamic = []
+    var j int = 0
+    repeat while j < len(m[0])
+        var col dynamic = []
+        var i int = 0
+        repeat while i < len(m)
+            col is col + [m[i][j]]
+            i is i + 1
+        cols is cols + [col]
+        j is j + 1
+    give cols
+
+fun Identity n
+    var rows dynamic = []
+    var i int = 0
+    repeat while i < n
+        var row dynamic = []
+        var j int = 0
+        repeat while j < n
+            if i == j
+                row is row + [1]
+            otherwise
+                row is row + [0]
+            j is j + 1
+        rows is rows + [row]
+        i is i + 1
+    give rows
+
+fun ScalarMul m scalar
+    var rows dynamic = []
+    repeat row in m
+        var newRow dynamic = []
+        repeat cell in row
+            newRow is newRow + [cell * scalar]
+        rows is rows + [newRow]
+    give rows

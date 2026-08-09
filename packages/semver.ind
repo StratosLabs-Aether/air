@@ -1,0 +1,33 @@
+#! semver.ind
+#! Semantic version parsing and comparison for Indent
+
+fun Parse version
+    var parts = split(version, ".")
+    var out dynamic = [0, 0, 0]
+    var i int = 0
+    repeat while i < 3
+        if i < len(parts)
+            out[i] is int(parts[i])
+        i is i + 1
+    give out
+
+fun Compare a b
+    var pa = Parse(a)
+    var pb = Parse(b)
+    var i int = 0
+    repeat while i < 3
+        if pa[i] < pb[i]
+            give -1
+        if pa[i] > pb[i]
+            give 1
+        i is i + 1
+    give 0
+
+fun IsGreater a b
+    give Compare(a, b) > 0
+
+fun IsLess a b
+    give Compare(a, b) < 0
+
+fun IsEqual a b
+    give Compare(a, b) == 0

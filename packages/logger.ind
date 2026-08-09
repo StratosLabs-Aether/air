@@ -1,0 +1,37 @@
+#! logger.ind
+#! Leveled logging for Indent
+
+var level string = "info"
+
+fun SetLevel newLevel
+    level is newLevel
+
+fun Order l
+    if l == "debug"
+        give 10
+    if l == "info"
+        give 20
+    if l == "warn"
+        give 30
+    if l == "error"
+        give 40
+    give 50
+
+fun Log lvl message
+    if Order(lvl) < Order(level)
+        give empty
+    var stamp = time_format(time_now(), "%H:%M:%S")
+    say "[" + stamp + "] " + upper(lvl) + ": " + message
+    give empty
+
+fun Debug message
+    Log("debug", message)
+
+fun Info message
+    Log("info", message)
+
+fun Warn message
+    Log("warn", message)
+
+fun Error message
+    Log("error", message)

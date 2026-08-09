@@ -1,0 +1,40 @@
+#! asciitable.ind
+#! Plain-text table formatting for Indent
+
+fun Table headers rows
+    var widths dynamic = []
+    var h = 0
+    repeat while h < len(headers)
+        var w = len(string(headers[h]))
+        repeat row in rows
+            if h < len(row)
+                var l = len(string(row[h]))
+                if l > w
+                    w is l
+        widths is widths + [w]
+        h is h + 1
+    var out dynamic = []
+    var line string = "+"
+    repeat w in widths
+        line is line + repeat_str("-", w + 2) + "+"
+    out is out + [line]
+    var headerLine string = "|"
+    var c int = 0
+    repeat while c < len(headers)
+        var cell = string(headers[c])
+        headerLine is headerLine + " " + pad_right(cell, widths[c], " ") + " |"
+        c is c + 1
+    out is out + [headerLine]
+    out is out + [line]
+    repeat row in rows
+        var rowLine string = "|"
+        var ci int = 0
+        repeat while ci < len(headers)
+            var cell2 = ""
+            if ci < len(row)
+                cell2 is string(row[ci])
+            rowLine is rowLine + " " + pad_right(cell2, widths[ci], " ") + " |"
+            ci is ci + 1
+        out is out + [rowLine]
+    out is out + [line]
+    give join(out, "\n")

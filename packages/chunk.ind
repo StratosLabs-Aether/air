@@ -1,0 +1,28 @@
+#! chunk.ind
+#! List chunking utilities for Indent
+
+fun Chunk items size
+    var out dynamic = []
+    if size <= 0
+        give out
+    var i int = 0
+    repeat while i < len(items)
+        var end = i + size
+        if end > len(items)
+            end is len(items)
+        out is out + [slice(items, i, end)]
+        i is i + size
+    give out
+
+fun Pairs items
+    give Chunk(items, 2)
+
+fun Windows items size
+    var out dynamic = []
+    if size <= 0
+        give out
+    var i int = 0
+    repeat while i + size <= len(items)
+        out is out + [slice(items, i, i + size)]
+        i is i + 1
+    give out

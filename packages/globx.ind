@@ -1,0 +1,38 @@
+#! globx.ind
+#! Glob pattern matching for Indent
+
+fun EscapeRegex text
+    var out string = ""
+    var i int = 0
+    repeat while i < len(text)
+        var c = text[i]
+        if contains(".*+?^$()[]{}|\\", c)
+            out is out + "\\" + c
+        otherwise
+            out is out + c
+        i is i + 1
+    give out
+
+fun Match pattern text
+    var regex = "^"
+    var i int = 0
+    repeat while i < len(pattern)
+        var c = pattern[i]
+        if c == "*"
+            regex is regex + ".*"
+        or c == "?"
+            regex is regex + "."
+        otherwise
+            regex is regex + EscapeRegex(c)
+        i is i + 1
+    regex is regex + "$"
+    give regex_match(regex, text)
+
+fun Filter patterns items
+    var out dynamic = []
+    repeat item in items
+        repeat p in patterns
+            if Match(p, item)
+                out is out + [item]
+                stop
+    give out

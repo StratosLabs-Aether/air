@@ -1,0 +1,49 @@
+#! diff.ind
+#! Line-based diff for Indent
+
+fun LCSLength a b
+    var la = len(a)
+    var lb = len(b)
+    var matrix dynamic = []
+    var i int = 0
+    repeat while i <= la
+        var row dynamic = []
+        var j int = 0
+        repeat while j <= lb
+            row is row + [0]
+            j is j + 1
+        matrix is matrix + [row]
+        i is i + 1
+    i is 1
+    repeat while i <= la
+        var j2 int = 1
+        repeat while j2 <= lb
+            if a[i - 1] == b[j2 - 1]
+                var prevRow = matrix[i - 1]
+                var prevVal = prevRow[j2 - 1]
+                var curRow = matrix[i]
+                curRow[j2] is prevVal + 1
+                matrix[i] is curRow
+            otherwise
+                var upRow = matrix[i - 1]
+                var up = upRow[j2]
+                var leftRow = matrix[i]
+                var left = leftRow[j2 - 1]
+                var best = up
+                if left > best
+                    best is left
+                var curRow2 = matrix[i]
+                curRow2[j2] is best
+                matrix[i] is curRow2
+            j2 is j2 + 1
+        i is i + 1
+    var lastRow = matrix[la]
+    give lastRow[lb]
+
+fun Similarity a b
+    var la = len(a)
+    var lb = len(b)
+    if la == 0 and lb == 0
+        give 1.0
+    var lcs = LCSLength(a, b)
+    give (2 * lcs) / (la + lb)

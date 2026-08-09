@@ -1,0 +1,28 @@
+#! yaml.ind
+#! Minimal YAML-subset parser for Indent (flat key: value mappings)
+
+fun Parse text
+    var result dynamic = {}
+    var lines = split(text, "\n")
+    repeat line in lines
+        var t = trim(line)
+        if len(t) == 0
+            next
+        if starts_with(t, "#")
+            next
+        if not contains(t, ":")
+            next
+        var colonIdx = find(t, ":")
+        var key = trim(slice(t, 0, colonIdx))
+        var value = trim(slice(t, colonIdx + 1, len(t)))
+        if starts_with(value, "\"")
+            if ends_with(value, "\"")
+                value is slice(value, 1, len(value) - 1)
+        or value == "true"
+            value is true
+        or value == "false"
+            value is false
+        or value == "null"
+            value is empty
+        result[key] is value
+    give result

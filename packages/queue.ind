@@ -1,0 +1,26 @@
+#! queue.ind
+#! FIFO queue data structure for Indent
+
+fun New
+    give []
+
+fun Enqueue queue item
+    give append(queue, item)
+
+#! Returns {"item": dequeued_value, "queue": new_queue} since lists are immutable.
+fun Dequeue queue
+    if len(queue) == 0
+        err "queue.Dequeue: empty queue"
+    var item = queue[0]
+    give {"item": item, "queue": remove(queue, item)}
+
+fun Peek queue
+    if len(queue) == 0
+        err "queue.Peek: empty queue"
+    give queue[0]
+
+fun IsEmpty queue
+    give len(queue) == 0
+
+fun Size queue
+    give len(queue)
