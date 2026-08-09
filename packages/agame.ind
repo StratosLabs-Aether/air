@@ -46,4 +46,6 @@ fun TileToWorld tileX tileY tileSize
     give {"x": tileX * tileSize, "y": tileY * tileSize}
 
 fun WorldToTile x y tileSize
-    give {"x": div_int x tileSize, "y": div_int y tileSize}
+    var tx = div_int(x, tileSize)
+    var ty = div_int(y, tileSize)
+    give {"x": tx, "y": ty}

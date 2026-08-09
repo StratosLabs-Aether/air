@@ -1,5 +1,5 @@
 # name|source|sha256|description
-agame|./agame.ind|e7b15de1be6f1f717ce6972a3b56b73559c188879503dae68b95092a991bc67a|2D game helper API — entities, collision, lerp, tile math
+agame|./agame.ind|76ea6cd6ece64643c72408ed4d7cb5380aca73eeb897af34d99874edbcad65a3|2D game helper API — entities, collision, lerp, tile math
 ansi|./ansi.ind|f6644065ecc258bbd8a49df167000c422bcd4479fd66e45aa8559b08c8736bef|ANSI terminal color codes
 args|./args.ind|fa72b3d384c8226ca3793298e96a3989a110b5eb1c4dece8183cf2e0da38d641|CLI argument parser (flags, --key=value, positional)
 asciitable|./asciitable.ind|c4d806d50aa38965f436a04c840ae03713d3e4261adf41b90ff87e6694eccd94|Plain-text table formatting
