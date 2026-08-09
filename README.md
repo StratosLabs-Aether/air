@@ -82,6 +82,7 @@ air install <package>
 | `cookie` | HTTP cookie parse/serialize |
 | `colors` | Named colors + hex/RGB |
 | `agame` | 2D game helper API |
+| `ingame` | PyGame-style 2D game framework — write games entirely in Indent (SetMode/DrawRect/DrawCircle/DrawLine/DrawPolygon/DrawText/Flip/GetEvents/GetKeys/GetMouse/Tick/Quit) |
 | `discord` | Discord bot library 3.0 |
 
 ## Adding a Package

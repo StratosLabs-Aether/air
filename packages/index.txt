@@ -1,6 +1,6 @@
 # name|source|sha256|description
 agame|./agame.ind|76ea6cd6ece64643c72408ed4d7cb5380aca73eeb897af34d99874edbcad65a3|2D game helper API — entities, collision, lerp, tile math
-ingame|./ingame.ind|a04171668b07c5939622841c871077d2ce232e822cff8c0fb442e6921d006764|InGame — PyGame-style 2D game framework (Init/Clear/Rect/Circle/Text/Present/Events)
+ingame|./ingame.ind|4aedec0de6c474a646017a1498c79246e756e64165c5e85d995491fa1335f0ba|InGame — PyGame-style 2D game framework (SetMode/DrawRect/DrawCircle/DrawLine/DrawPolygon/DrawText/Flip/GetEvents/GetKeys/GetMouse/Tick/Quit)
 ansi|./ansi.ind|f6644065ecc258bbd8a49df167000c422bcd4479fd66e45aa8559b08c8736bef|ANSI terminal color codes
 args|./args.ind|fa72b3d384c8226ca3793298e96a3989a110b5eb1c4dece8183cf2e0da38d641|CLI argument parser (flags, --key=value, positional)
 asciitable|./asciitable.ind|c4d806d50aa38965f436a04c840ae03713d3e4261adf41b90ff87e6694eccd94|Plain-text table formatting
