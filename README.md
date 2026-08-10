@@ -86,8 +86,8 @@ air install <package>
 | `url` | URL encoding/decoding |
 | `cookie` | HTTP cookie parse/serialize |
 | `colors` | Named colors + hex/RGB |
-| `agame` | 2D game helper API |
-| `ingame` | PyGame-style 2D game framework — write games entirely in Indent (SetMode/DrawRect/DrawCircle/DrawLine/DrawPolygon/DrawText/Flip/GetEvents/GetKeys/GetMouse/Tick/Quit) |
+| `agame` | 2D game helper API (compat shim — merged into `ingame` 2.0: math, entities, collision, tilemaps) |
+| `ingame` | PyGame-style 2D game framework v2.0 — write games entirely in Indent: camera, tilemaps (MakeTilemap/DrawTilemap), sprites (DrawSprite), physics (MoveInMap/StepPhysics), ellipse/arc/rotated rects (agame merged in) |
 | `discord` | Discord bot library 6.0 — production Bot API (Bot/Command/Ready/Message/Start), slash commands, audit log, voice, modals, paginators, puzzles |
 
 ## Adding a Package
