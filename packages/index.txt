@@ -1,4 +1,5 @@
 # name|source|sha256|description
+ai|./ai.ind|7f83dc3e1d527a0897c811fe8c27f0b7ff4b38940988a2d18d0ba7fb3038e9a2|AI assistant package (like Python openai SDK) — Chat/Ask/Embed/EmbedMany/Models/Similarity/Search over local Ollama
 agame|./agame.ind|76ea6cd6ece64643c72408ed4d7cb5380aca73eeb897af34d99874edbcad65a3|2D game helper API — entities, collision, lerp, tile math
 ingame|./ingame.ind|4aedec0de6c474a646017a1498c79246e756e64165c5e85d995491fa1335f0ba|InGame — PyGame-style 2D game framework (SetMode/DrawRect/DrawCircle/DrawLine/DrawPolygon/DrawText/Flip/GetEvents/GetKeys/GetMouse/Tick/Quit)
 ansi|./ansi.ind|f6644065ecc258bbd8a49df167000c422bcd4479fd66e45aa8559b08c8736bef|ANSI terminal color codes

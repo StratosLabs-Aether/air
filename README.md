@@ -7,7 +7,12 @@ Package registry for the **AIR** package manager (Indent's pip).
 air install <package>
 ```
 
-## Available Packages (47)
+## Available Packages (50)
+
+### AI & Machine Learning
+| Package | Description |
+|---|---|
+| `ai` | AI assistant package (like Python's `openai` SDK) — `AI.Chat`, `AI.Ask`, `AI.Embed`, `AI.EmbedMany`, `AI.Models`, `AI.Similarity`, `AI.Search` over a local Ollama server |
 
 ### Core Utilities
 | Package | Description |
