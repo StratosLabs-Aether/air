@@ -12,7 +12,7 @@ air install <package>
 ### AI & Machine Learning
 | Package | Description |
 |---|---|
-| `ai` | AI assistant package (like Python's `openai` SDK) — `AI.Chat`, `AI.Ask`, `AI.Embed`, `AI.EmbedMany`, `AI.Models`, `AI.Similarity`, `AI.Search` over a local Ollama server |
+| `ai` | AI assistant package (like Python's `openai` SDK) — OpenAI-native `AI.Chat`/`AI.Ask`/`AI.Embed`/`AI.EmbedMany`/`AI.Models`/`AI.Similarity`/`AI.Search`; works with real OpenAI (`SetApiKey`) or local Ollama |
 
 ### Core Utilities
 | Package | Description |
