@@ -13,7 +13,7 @@ cookie|./cookie.ind|a47a6e7edf6df9b0b54804f18910c180214bfc2e0d7b78b40a46e71d3a5b
 counter|./counter.ind|2004ea2e2bd066e1a1dec8b8421e8b404af3e33f034b8b6fa7d2d921d4ea20e7|Count occurrences, most-common items
 csv|./csv.ind|6c76ad8c74acd614d67ff8fc63d0dcab2bdba6e0241fe17a62d6e5349c6bc5ea|CSV parsing and generation
 diff|./diff.ind|c5e0e996dbd5648adb91a4aee174c815646915aeb5c643f41edb95719b9a7509|Line-based diff (LCS) and similarity
-discord|./discord.ind|98b18c5b0b5c8504461c8a4c01fe1d4f083fa4a70933bd5e4046ed9aadd73d57|Discord bot library 3.0 — monitoring, audit log, message cache
+discord|./discord.ind|1ed798075ab8163a480a986a9b9be038f79c2979ba9e789a911ac4474571ec8e|Discord bot library 6.0 — production Bot API (Bot/Command/Ready/Message/Start), slash commands, checks, cooldowns, modals, paginators, voice, audit log, puzzles
 env|./env.ind|6de2724f633804bc5b33c1a62defd5960c15c9b02ad96ff92230715cd4d19cc7|.env file loader
 filelock|./filelock.ind|ea5a271ae425c1df08a85927b231588521fc3325424c3445c5553a4e352d8655|Simple file-based locking
 fraction|./fraction.ind|9fcd637e40f106810098eaa39f2d58fde57f65f415bdd5e1fccfeee4209049ee|Fraction arithmetic (rational numbers)

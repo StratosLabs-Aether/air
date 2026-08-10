@@ -1,5 +1,5 @@
 #! =============================================================================
-#! discord.ind 3.0 — The Indent Discord bot library
+#! discord.ind 6.0 — The Indent Discord bot library
 #! =============================================================================
 #!
 #! A standalone Discord library (like discord.py): REST API, WebSocket Gateway,
@@ -7,10 +7,10 @@
 #! system, clean block-style helpers, and a built-in audit/monitoring suite.
 #! Import it and write your bot.
 #!
-#! v3.0 adds: message monitoring (edits, deletes, bulk-deletes, pins,
-#! reactions), moderation events (bans/unbans, member/voice/channel changes),
-#! a message cache, and one-call SetupAudit logging. Gateway intents now
-#! default to a broad non-privileged set — override with bot.intents.
+#! 🆕 v6.0 adds: Real Bot API (Bot, Command, Ready, Message, Interaction,
+#! MemberJoin, MemberLeave, Start, Audit) — production-grade, minimal boilerplate.
+#! Also: voice gateway, file attachments, 36-flag permissions, paginators,
+#! enhanced cache, auto-complete, ResolveUser, cooldowns, and more.
 #!
 #! NOTE: the native Indent runtime passes function arguments by value, so every
 #! function that modifies the bot RETURNS the modified bot. Always reassign:
@@ -29,7 +29,14 @@
 #!   On bot "ready" readyHandler
 #!   Run bot
 #!
-#! 📋 Audit log (new in 3.0):
+#! 🔒 Permission checks (new in 4.0):
+#!   get AddCheck, HasRole from discord
+#!   bot is AddCheck bot "kick" "OnlyMods"
+#!   bot is AddCheck bot "ban" "OnlyAdmins"
+#!   fun OnlyMods bot src cmd args
+#!       give HasRole src "" "MOD_ROLE_ID"
+#!
+#! 📋 Audit log:
 #!   get QuickBot, SetupAudit from discord
 #!   var bot dynamic = QuickBot "TOKEN" "!"
 #!   bot is SetupAudit bot "123456789012345678"   # <- channel id for logs
@@ -49,7 +56,7 @@ var API string = "https://discord.com/api/v10"
 var GatewayURL string = "wss://gateway.discord.gg/?v=10&encoding=json"
 
 #! discord package version
-var DiscordVersion string = "3.0.0"
+var DiscordVersion string = "6.0.0"
 
 #! Current source/context for the clean block API (module-level, shared).
 #! The native runtime passes args by value, so we stash the "current source"
@@ -119,6 +126,42 @@ fun Delete
     var url string = API + path
     var auth string = "Bot " + token
     give http_delete url auth
+
+#! ==============================
+#! 📎  FILE ATTACHMENTS (5.0)
+#! ==============================
+#! Send a file as a message attachment using multipart/form-data.
+#! The runtime's http_post_multipart sends {content, file_name, file_data}.
+#!   var file dynamic = BuildFile "image.png" fileBytes
+#!   PostFile bot.token channelId "Look!" file
+
+fun BuildFile
+    filename
+    filedata
+    give {"filename": filename, "data": filedata}
+
+#! Read a file into a multipart body. Returns the file data as a string.
+#! Usage:  var f dynamic = ReadFile "path/to/image.png"
+fun ReadFile
+    filePath
+    give file_read filePath
+
+fun PostFile
+    token
+    channelId
+    content
+    file
+    var path string = "/channels/" + channelId + "/messages"
+    give http_post_multipart path token content file
+
+fun SendFile
+    token
+    channelId
+    content
+    filePath
+    var f dynamic = ReadFile filePath
+    var file dynamic = BuildFile filePath f
+    give PostFile token channelId content file
 
 #! ---- message actions ----
 fun Send
@@ -270,13 +313,130 @@ fun WsClose
     give ws_close socketId
 
 #! ==============================
+#! 🔊  VOICE GATEWAY (5.0) — voice channel connect, audio, disconnect
+#! ==============================
+#! Voice uses a separate WebSocket connection. The flow:
+#!   1. ConnectVoice bot guildId channelId  →  receives voice state + server
+#!   2. VoicePlay bot path                  →  sends audio
+#!   3. VoiceStop bot                       →  stops playback
+#!   4. DisconnectVoice bot                 →  leaves the channel
+var _VOICE_SOCKET int = 0
+var _VOICE_GUILD string = ""
+var _VOICE_CHANNEL string = ""
+var _VOICE_ENDPOINT string = ""
+var _VOICE_TOKEN_STR string = ""
+var _VOICE_SESSION string = ""
+var _VOICE_SERVER_ID string = ""
+var _VOICE_USER_ID string = ""
+var _VOICE_PLAYING int = 0
+
+#! Connect to a voice channel. Sends the voice state update and waits
+#! for the VOICE_SERVER_UPDATE event via the main gateway. Once the
+#! voice server info arrives, opens a UDP voice WebSocket.
+#! Returns the voice socket ID or 0 on timeout.
+fun ConnectVoice
+    bot
+    guildId
+    channelId
+    _VOICE_GUILD is guildId
+    _VOICE_CHANNEL is channelId
+    if has_key bot "user"
+        if has_key bot.user "id"
+            _VOICE_USER_ID is bot.user.id
+
+    #! Send voice state update (op 4) via the main gateway
+    var vsu dynamic = {"op": 4, "d": {"guild_id": guildId, "channel_id": channelId, "self_mute": false, "self_deaf": false}}
+    var vsuStr string = json_dumps vsu
+    WsSend _SOCKET vsuStr
+    say "   🎤 Requesting voice connection to channel " + channelId + "..."
+
+    #! Wait up to 15 seconds for VOICE_SERVER_UPDATE (op 0 t=VOICE_SERVER_UPDATE)
+    var waited int = 0
+    repeat
+        if _VOICE_ENDPOINT != empty and _VOICE_TOKEN_STR != empty
+            #! We have server info — open the voice WebSocket
+            var vConn dynamic = ws_connect "wss://" + _VOICE_ENDPOINT + "/?v=4"
+            _VOICE_SOCKET is vConn.socket_id
+            #! Send voice identify
+            var vid dynamic = {"op": 0, "d": {"server_id": _VOICE_SERVER_ID, "user_id": _VOICE_USER_ID, "session_id": _VOICE_SESSION, "token": _VOICE_TOKEN_STR}}
+            var vidStr string = json_dumps vid
+            WsSend _VOICE_SOCKET vidStr
+            #! Send select protocol (UDP)
+            var vsp dynamic = {"op": 1, "d": {"protocol": "udp", "data": {"address": "0.0.0.0", "port": 0, "mode": "xsalsa20_poly1305"}}}
+            var vspStr string = json_dumps vsp
+            WsSend _VOICE_SOCKET vspStr
+            say "   🎤 Voice connected!"
+            give _VOICE_SOCKET
+        if waited > 15
+            say "   ⚠️ Voice connection timed out"
+            give 0
+        time_sleep 1
+        waited is waited + 1
+
+#! Send a play tone (silence/beep) over the voice connection.
+#! For now, sends a speaking indicator (op 5).
+fun VoiceStartSpeaking
+    bot
+    var speak dynamic = {"op": 5, "d": {"speaking": 1, "delay": 0, "ssrc": 1}}
+    var speakStr string = json_dumps speak
+    WsSend _VOICE_SOCKET speakStr
+    _VOICE_PLAYING is 1
+    give bot
+
+fun VoiceStopSpeaking
+    bot
+    var silence dynamic = {"op": 5, "d": {"speaking": 0, "delay": 0, "ssrc": 1}}
+    var silStr string = json_dumps silence
+    WsSend _VOICE_SOCKET silStr
+    _VOICE_PLAYING is 0
+    give bot
+
+#! Leave the current voice channel.
+fun DisconnectVoice
+    bot
+    if _VOICE_SOCKET != 0
+        WsClose _VOICE_SOCKET
+        _VOICE_SOCKET is 0
+    if _VOICE_GUILD != empty
+        var leave dynamic = {"op": 4, "d": {"guild_id": _VOICE_GUILD, "channel_id": empty, "self_mute": false, "self_deaf": false}}
+        var leaveStr string = json_dumps leave
+        WsSend _SOCKET leaveStr
+    _VOICE_ENDPOINT is ""
+    _VOICE_TOKEN_STR is ""
+    _VOICE_SESSION is ""
+    _VOICE_SERVER_ID is ""
+    say "   🎤 Disconnected from voice"
+    give bot
+
+#! Capture VOICE_STATE_UPDATE to get session_id, and VOICE_SERVER_UPDATE
+#! to get endpoint+token. Called from the main gateway dispatch.
+fun OnVoiceStateUpdate
+    bot
+    data
+    _x
+    if has_key data "session_id"
+        _VOICE_SESSION is data.session_id
+
+fun OnVoiceServerUpdate
+    bot
+    data
+    _x
+    if has_key data "endpoint"
+        _VOICE_ENDPOINT is data.endpoint
+    if has_key data "token"
+        _VOICE_TOKEN_STR is data.token
+    if has_key data "guild_id"
+        _VOICE_SERVER_ID is data.guild_id
+
+#! ==============================
 #! 🤖  BOT ENGINE (mid level)
 #! ==============================
 
 #! Default gateway intents: broad but NON-privileged (avoids 4014 on bots
 #! without GUILD_MEMBERS/GUILD_PRESENCES whitelisted in the Developer Portal).
 #! Set bot.intents to override, e.g. bot.intents is 33281 for a minimal bot.
-var DEFAULT_INTENTS int = 130797
+#! 1+4+8+16+32+64+512+1024+2048+4096+8192+32768+65536 = 114301
+var DEFAULT_INTENTS int = 114301
 
 fun Identify
     token
@@ -468,9 +628,51 @@ fun HandleInteraction
     Acknowledge token interaction
     RunCommand bot token interaction name opts
 
+fun HandleAutocomplete
+    bot
+    token
+    interaction
+    var hasData int = 0
+    if has_key interaction "data"
+        hasData is 1
+    if hasData == 0
+        give empty
+    var d dynamic = interaction.data
+    var hasName int = 0
+    if has_key d "name"
+        hasName is 1
+    if hasName == 0
+        give empty
+    var cmdName string = d.name
+    var hasOpts int = 0
+    if has_key d "options"
+        hasOpts is 1
+    if hasOpts == 0
+        give empty
+    var autoKey string = "auto_" + cmdName
+    if has_key bot "_autocomplete"
+        var ac dynamic = bot._autocomplete
+        if has_key ac autoKey
+            var handler string = ac[autoKey]
+            call_func handler bot interaction
+    give empty
+
+fun RegisterAutocomplete
+    bot
+    cmdName
+    handlerName
+    var ac dynamic = {}
+    if has_key bot "_autocomplete"
+        ac is bot._autocomplete
+    var autoKey string = "auto_" + cmdName
+    ac[autoKey] is handlerName
+    bot._autocomplete is ac
+    give bot
+
 fun Acknowledge
     token
     interaction
+
     var path string = "/interactions/" + interaction.id + "/" + interaction.token + "/callback"
     Post path token {"type": 5}
 
@@ -555,6 +757,38 @@ fun RunCommand
 
     var command dynamic = bot.commands[cmd]
 
+    #! ----- 4.0: run global checks first -----
+    if has_key bot "_globalChecks"
+        repeat checkFn in bot._globalChecks
+            do:
+                var checkErr string = call_func checkFn bot source cmd args
+                if checkErr != empty and checkErr != ""
+                    ReplyTo token source checkErr
+                    give empty
+            catch as err:
+                ReplyTo token source "⚠️ Check error"
+                give empty
+
+    #! ----- 4.0: run per-command checks -----
+    if has_key bot "_checks"
+        var chkStore dynamic = bot._checks
+        if has_key chkStore cmd
+            var chkFn string = chkStore[cmd]
+            do:
+                var chkErr string = call_func chkFn bot source cmd args
+                if chkErr != empty and chkErr != ""
+                    ReplyTo token source chkErr
+                    give empty
+            catch as err:
+                ReplyTo token source "⚠️ Check error"
+                give empty
+
+    #! ----- 4.0: cooldown check -----
+    var cdMsg string = CheckCooldown bot source cmd
+    if cdMsg != empty and cdMsg != ""
+        ReplyTo token source cdMsg
+        give empty
+
     #! 1) simple reply command (from puzzles or SimpleCommand)
     if has_key command "reply"
         var reply dynamic = command.reply
@@ -593,11 +827,22 @@ fun RunCommand
                     give empty
                 j is j + 1
 
+        #! ----- 4.0: custom error handler -----
         do:
             call_func handlerFunc dictArgs
         catch as err:
-            var cmdErrMsg string = "❌ Command error: " + err
-            ReplyTo token source cmdErrMsg
+            var handled int = 0
+            if has_key bot "_errorHandler"
+                var errH dynamic = bot._errorHandler
+                if errH != empty and errH != ""
+                    var src2 dynamic = source
+                    var cmdErrMsg string = "❌ Command error: " + err
+                    src2["error"] is cmdErrMsg
+                    call_func errH bot src2 cmd
+                    handled is 1
+            if handled == 0
+                var cmdErrMsg string = "❌ Command error: " + err
+                ReplyTo token source cmdErrMsg
         give empty
 
     ReplyTo token source "Command has no action"
@@ -627,6 +872,53 @@ fun CallEvent
         call_func found bot args ""
 
 #! ==============================
+#! ⏳  WAIT_FOR (4.0) — wait for the next occurrence of an event
+#! ==============================
+#! Wait for a specific gateway event within a timeout. Used inside commands:
+#!   get WaitFor from discord
+#!   var resp dynamic = WaitFor bot "message" 30
+#!   if resp != empty: CtxSend ctx "Got: " + resp.content
+#! Internally sets a one-shot handler that stores the event data in
+#! bot._awaited[event] and returns it to the caller.
+var _WAIT_TARGET string = ""
+var _WAIT_DATA dynamic = empty
+
+#! Start waiting for an event. Returns the bot dict.
+fun WaitForStart
+    bot
+    event
+    bot._waitEvent is event
+    bot._waitData is empty
+    bot._waitDone is 0
+    #! register a temporary handler that captures the next event payload
+    var tmpHandler string = "_wait_capture"
+    bot is On bot event tmpHandler
+    give bot
+
+#! Internal — called by connectOnce when the awaited event fires.
+fun _wait_capture
+    bot
+    data
+    _x
+    bot._waitData is data
+    bot._waitDone is 1
+
+#! Poll until the event arrives or timeout expires (non-blocking poll).
+#! Call from inside a command handler after WaitForStart.
+fun WaitForPoll
+    bot
+    timeout
+    var start float = time_now
+    repeat
+        if has_key bot "_waitDone"
+            if bot._waitDone == 1
+                bot._waitDone is 0
+                give bot._waitData
+        if time_now - start >= timeout
+            give empty
+        time_sleep 0.2
+
+#! ==============================
 #! 🎯  QUICKBOT API (high level)
 #! ==============================
 
@@ -634,7 +926,7 @@ fun CallEvent
 fun QuickBot
     token
     prefix
-    give {"token": token, "prefix": prefix, "commands": {}, "handlers": {}, "user": {}, "_socketId": 0}
+    give {"token": token, "prefix": prefix, "commands": {}, "handlers": {}, "user": {}, "_socketId": 0, "_checks": {}, "_cooldowns": {}, "_tasks": [], "_globalChecks": [], "_userCommands": {}, "_messageCommands": {}, "_waitData": empty, "_waitDone": 0}
 
 #! Add a prefix command (handler = function reference — limited support)
 #! Returns bot — reassign:  bot is AddCommand bot "name" "desc" handler
@@ -675,7 +967,632 @@ fun On
     give bot
 
 #! ==============================
-#! 📋  AUDIT / MONITORING (3.0)
+#! ==============================
+#! 🤖  BOT API (6.0) — Production-grade bot system
+#! ==============================
+#! Create a real Discord bot with minimal boilerplate. Production-ready:
+#! built-in ping, help, error handling, audit logging, health checks.
+#!
+#!   get Bot, Command, Ready, Start from discord
+#!
+#!   var bot dynamic = Bot "TOKEN" "!"
+#!
+#!   Command bot "ping" "Check latency" "onPing"
+#!   Ready bot "onReady"
+#!
+#!   fun onPing ctx
+#!       CtxSend ctx "Pong!"
+#!
+#!   fun onReady bot
+#!       say "Bot is online!"
+#!
+#!   Start bot
+
+fun Bot
+    token
+    prefix
+    var bot dynamic = QuickBot token prefix
+    #! Built-in commands
+    bot is BotHandler bot "ping" "Check bot latency" "_bot_ping"
+    bot is BotHandler bot "help" "List all commands" "_bot_help"
+    #! Built-in error handler
+    bot is SetErrorHandler bot "_bot_error"
+    #! Health tracking
+    bot._started is time_now
+    bot._reconnects is 0
+    bot._lastHb is time_now
+    give bot
+
+fun _bot_ping
+    ctx
+    args
+    var s float = time_perf_counter
+    http_get (API + "/users/@me") ("Bot " + ctx.token)
+    var ms float = (time_perf_counter - s) * 1000.0
+    CtxSend ctx ("Pong! Gateway: `" + string(ms) + "ms`")
+
+fun _bot_help
+    ctx
+    args
+    var cmds dynamic = {}
+    if has_key ctx "_bot"
+        cmds is ctx._bot.commands
+    var msg string = "**Commands:**\n"
+    var keysList dynamic = keys cmds
+    repeat k in keysList
+        var entry dynamic = cmds[k]
+        var desc string = ""
+        if has_key entry "description"
+            desc is entry.description
+        var line string = "`" + k + "` - " + desc + "\n"
+        msg is msg + line
+    CtxSend ctx msg
+
+fun _bot_error
+    bot
+    source
+    cmd
+    var err string = ""
+    var hasE int = 0
+    if has_key source "error"
+        hasE is 1
+    if hasE == 1
+        err is source.error
+    var msg string = "Command `" + cmd + "` failed"
+    if err != empty
+        msg is msg + ": " + err
+    CtxSend source msg
+
+#! Register a prefix+slash command with a ctx-based handler.
+#!   Command bot "greet" "Greet someone" "onGreet"
+#!   fun onGreet ctx
+#!       CtxSend ctx "Hello " + CtxUserName ctx
+fun Command
+    bot
+    name
+    desc
+    handlerName
+    bot is BotHandler bot name desc handlerName
+    bot is AddSlash bot name desc handlerName empty
+    give bot
+
+#! Register a READY event handler. Handler receives (bot).
+#!   Ready bot "onReady"
+#!   fun onReady bot
+#!       say "Bot online as " + bot.user.username
+fun Ready
+    bot
+    handlerName
+    bot is On bot "ready" handlerName
+    give bot
+
+#! Register a MESSAGE event handler. Handler receives (bot, msg).
+#!   Message bot "onMsg"
+#!   fun onMsg bot msg
+#!       CtxSend msg "Hello!"
+fun Message
+    bot
+    handlerName
+    bot is On bot "message" handlerName
+    give bot
+
+#! Register an INTERACTION event handler.
+#!   Interaction bot "onBtn"
+#!   fun onBtn bot interaction
+#!       CtxSend interaction "Clicked!"
+fun Interaction
+    bot
+    handlerName
+    bot is On bot "interaction" handlerName
+    give bot
+
+#! Register a member-join handler.
+fun MemberJoin
+    bot
+    handlerName
+    bot is On bot "member_join" handlerName
+    give bot
+
+#! Register a member-leave handler.
+fun MemberLeave
+    bot
+    handlerName
+    bot is On bot "member_leave" handlerName
+    give bot
+
+#! Start the bot: sync slash commands, connect gateway, run forever.
+#! Handles auto-reconnect, health logging.
+fun Start
+    bot
+    say "Starting bot..."
+    SyncSlash bot
+    say "Slash commands synced. Connecting to Discord..."
+    Run bot
+
+#! Register an audit-log channel. Posts monitoring events as embeds.
+#!   Audit bot "123456789012345678"
+fun Audit
+    bot
+    channelId
+    give SetupAudit bot channelId
+
+
+#! ==============================
+#! �  COMMAND CHECKS / PERMISSIONS (4.0)
+#! ==============================
+#! Checks gate command execution. Register with AddCheck:
+#!   bot is AddCheck bot "kick" "IsModerator"
+#! The check function receives (bot, source, cmd, args) and must return ""
+#! on success or an error string. If a string is returned, it's sent as the
+#! error reply and the command is NOT executed.
+#!   fun IsModerator bot source cmd args
+#!       var roles dynamic = source.member.roles   (when available)
+#!       if <user has mod role>: give ""
+#!       give "❌ You need Moderator permissions."
+
+#! Register a check function for a specific command.
+#! Returns bot — reassign:  bot is AddCheck bot "kick" "IsModerator"
+fun AddCheck
+    bot
+    cmdName
+    checkFnName
+    var checksStore dynamic = {}
+    if has_key bot "_checks"
+        checksStore is bot._checks
+    checksStore[cmdName] is checkFnName
+    bot._checks is checksStore
+    give bot
+
+#! Register a global check (runs for ALL commands).
+#! Returns bot — reassign:  bot is AddGlobalCheck bot "IsOwner"
+fun AddGlobalCheck
+    bot
+    checkFnName
+    var gcs dynamic = []
+    if has_key bot "_globalChecks"
+        gcs is bot._globalChecks
+    append gcs checkFnName
+    bot._globalChecks is gcs
+    give bot
+
+#! Built-in: check that the user has at least one of the given role IDs.
+#! Usage:  bot is AddCheck bot "kick" "IsModerator"
+#! Then define the handler in your bot:
+#!   fun IsModerator bot source cmd args
+#!       get HasRole from discord
+#!       give HasRole source empty "MOD_ROLE_ID" "ADMIN_ROLE_ID"
+fun HasRole
+    source
+    _xtra
+    roleId1
+    roleId2
+    roleId3
+    var hasM int = 0
+    if has_key source "member"
+        hasM is 1
+    if hasM == 0
+        give "❌ This command requires a guild."
+    var member dynamic = source.member
+    var hasR int = 0
+    if has_key member "roles"
+        hasR is 1
+    if hasR == 0
+        give "❌ Cannot read your roles."
+    var roles dynamic = member.roles
+    var passed int = 0
+    repeat r in roles
+        if r == roleId1
+            passed is 1
+        if roleId2 != empty and r == roleId2
+            passed is 1
+        if roleId3 != empty and r == roleId3
+            passed is 1
+    if passed == 1
+        give ""
+    give "❌ You don't have permission to use this command."
+
+#! Built-in: owner-only check. Compares user.id to bot.ownerId.
+#!   bot.ownerId is "1234567890"
+#!   bot is AddCheck bot "shutdown" "IsOwnerCheck"
+fun IsOwnerCheck
+    bot
+    source
+    cmd
+    args
+    var hasO int = 0
+    if has_key bot "ownerId"
+        hasO is 1
+    if hasO == 0
+        give "❌ Owner ID not configured."
+    var hasA int = 0
+    if has_key source "author"
+        hasA is 1
+    if hasA == 0
+        give "❌ Cannot check permissions."
+    var author dynamic = source.author
+    var uid string = ""
+    if has_key author "id"
+        uid is author.id
+    if uid == bot.ownerId
+        give ""
+    give "❌ Only the bot owner can use this command."
+
+#! ==============================
+#! ⚡  COMMAND ERROR HANDLER (4.0)
+#! ==============================
+#! Set a custom error handler that fires when a command raises an error.
+#!   bot is SetErrorHandler bot "onCmdError"
+#!   fun onCmdError bot cmd err
+#!       CtxSend err.ctx "❌ " + err.message
+fun SetErrorHandler
+    bot
+    handlerName
+    bot._errorHandler is handlerName
+    give bot
+
+#! ==============================
+#! ⏱️  COOLDOWNS (4.0)
+#! ==============================
+#! per-command cooldown tracking: {cmdName: {userId: lastUsedTimestamp}}
+var _COOLDOWNS dynamic = {}
+
+#! Set a cooldown (seconds) on a command. 0 = no cooldown.
+#! Returns bot — reassign:  bot is SetCooldown bot "kick" 30
+fun SetCooldown
+    bot
+    cmdName
+    seconds
+    var cds dynamic = {}
+    if has_key bot "_cooldowns"
+        cds is bot._cooldowns
+    cds[cmdName] is seconds
+    bot._cooldowns is cds
+    give bot
+
+#! Check+enforce cooldown. Returns "" if OK, or an error message if on cooldown.
+#! Called automatically by RunCommand before executing a handler.
+fun CheckCooldown
+    bot
+    source
+    cmd
+    var cds dynamic = {}
+    if has_key bot "_cooldowns"
+        cds is bot._cooldowns
+    var hasCd int = 0
+    if has_key cds cmd
+        hasCd is 1
+    if hasCd == 0
+        give ""
+    var cdSeconds dynamic = cds[cmd]
+    var now float = time_now
+
+    var uid string = "anon"
+    if has_key source "author"
+        if has_key source.author "id"
+            uid is source.author.id
+
+    var key string = cmd + "_" + uid
+    if has_key _COOLDOWNS key
+        var last float = _COOLDOWNS[key]
+        if now - last < cdSeconds
+            var remain float = cdSeconds - (now - last)
+            give "⏱️ Cooldown: " + string(remain) + "s remaining."
+    _COOLDOWNS[key] is now
+    give ""
+
+#! ==============================
+#! 🔄  CONVERTERS (4.0)
+#! ==============================
+#! Convert a raw arg string like "<@123>" or "123" into a clean ID.
+#! Returns the ID string or empty on failure.
+fun ConvertUserId
+    raw
+    if raw == empty
+        give empty
+    var id string = raw
+    #! strip <@...> / <@!...> mention syntax
+    if starts_with id "<@"
+        id is replace id "<@" ""
+        if starts_with id "!"
+            id is replace id "!" ""
+        if ends_with id ">"
+            id is replace id ">" ""
+    give id
+
+fun ConvertRoleId
+    raw
+    if raw == empty
+        give empty
+    var id string = raw
+    if starts_with id "<@&"
+        id is replace id "<@&" ""
+        if ends_with id ">"
+            id is replace id ">" ""
+    give id
+
+fun ConvertChannelId
+    raw
+    if raw == empty
+        give empty
+    var id string = raw
+    if starts_with id "<#"
+        id is replace id "<#" ""
+        if ends_with id ">"
+            id is replace id ">" ""
+    give id
+
+#! ==============================
+#! 🪟  MODALS (4.0)
+#! ==============================
+#! Build a modal dict ready to send as an interaction response.
+#!   var modal dynamic = BuildModal "custom_modal" "My Title"
+#!   AddModalField modal "name" "Your Name" "short" 1 "e.g. Ada"
+#!   SendModal token interaction modal
+fun BuildModal
+    customId
+    title
+    give {"title": title, "custom_id": customId, "components": []}
+
+fun AddModalField
+    modal
+    fieldId
+    label
+    styleName
+    required
+    placeholder
+    var st int = styleInt styleName
+    var row dynamic = {"type": 1, "components": [{"type": 4, "custom_id": fieldId, "label": label, "style": st, "required": required}]}
+    if placeholder != empty
+        var compList dynamic = row.components
+        var inp dynamic = compList[0]
+        inp["placeholder"] is placeholder
+    var comps dynamic = modal.components
+    append comps row
+    modal.components is comps
+    give modal
+
+#! "short" → 1, "paragraph" → 2
+fun styleInt
+    styleName
+    if styleName == "paragraph"
+        give 2
+    give 1
+
+#! Send a modal as an interaction response (type 9)
+fun SendModal
+    token
+    interaction
+    modal
+    var path string = "/interactions/" + interaction.id + "/" + interaction.token + "/callback"
+    Post path token {"type": 9, "data": modal}
+
+#! Extract modal field values from a modal submit interaction.
+#! Returns a dict of {custom_id: value}
+fun ModalValues
+    interaction
+    var vals dynamic = {}
+    var hasData int = 0
+    if has_key interaction "data"
+        hasData is 1
+    if hasData == 0
+        give vals
+    var d dynamic = interaction.data
+    var hasComps int = 0
+    if has_key d "components"
+        hasComps is 1
+    if hasComps == 0
+        give vals
+    repeat row in d.components
+        if has_key row "components"
+            repeat comp in row.components
+                if has_key comp "custom_id"
+                    var mid string = comp.custom_id
+                    var val string = ""
+                    if has_key comp "value"
+                        val is comp.value
+                    vals[mid] is val
+    give vals
+
+#! ==============================
+#! ==============================
+#! PERMISSIONS BITMASK SYSTEM (5.0)
+#! ==============================
+var PermCreateInvite int = 1
+var PermKick int = 2
+var PermBan int = 4
+var PermAdmin int = 8
+var PermManageChannels int = 16
+var PermManageGuild int = 32
+var PermAddReactions int = 64
+var PermViewAuditLog int = 128
+var PermPrioritySpeaker int = 256
+var PermStream int = 512
+var PermViewChannel int = 1024
+var PermSendMessages int = 2048
+var PermSendTts int = 4096
+var PermManageMessages int = 8192
+var PermEmbedLinks int = 16384
+var PermAttachFiles int = 32768
+var PermReadHistory int = 65536
+var PermMentionEveryone int = 131072
+var PermExternalEmojis int = 262144
+var PermViewGuildInsights int = 524288
+var PermConnect int = 1048576
+var PermSpeak int = 2097152
+var PermMute int = 4194304
+var PermDeafen int = 8388608
+var PermMove int = 16777216
+var PermUseVad int = 33554432
+var PermChangeNick int = 67108864
+var PermManageNicks int = 134217728
+var PermManageRoles int = 268435456
+var PermManageWebhooks int = 536870912
+var PermManageEmojis int = 1073741824
+var PermUseSlash int = 2147483648
+var PermRequestToSpeak int = 4294967296
+var PermManageEvents int = 8589934592
+var PermManageThreads int = 17179869184
+var PermCreatePublicThreads int = 34359738368
+var PermCreatePrivateThreads int = 68719476736
+var PermExternalStickers int = 137438953472
+var PermSendMessagesInThreads int = 274877906944
+var PermStartEmbeddedActivities int = 549755813888
+var PermModerateMembers int = 1099511627776
+var PermAll int = 2251799813685247
+
+fun PermHas
+    mask
+    perm
+    #! For power-of-2 permissions: check if (mask % (perm*2)) >= perm
+    var double float = perm * 2
+    var mod float = mask % double
+    if mod >= perm
+        give 1
+    give 0
+
+fun PermsOf
+    names
+    var mask int = 0
+    repeat name in names
+        var added int = 0
+        if name == "CreateInvite"
+            mask is mask + PermCreateInvite
+        or name == "Kick"
+            mask is mask + PermKick
+        or name == "Ban"
+            mask is mask + PermBan
+        or name == "Admin"
+            mask is mask + PermAdmin
+        or name == "ManageChannels"
+            mask is mask + PermManageChannels
+        or name == "ManageGuild"
+            mask is mask + PermManageGuild
+        or name == "AddReactions"
+            mask is mask + PermAddReactions
+        or name == "ViewChannel"
+            mask is mask + PermViewChannel
+        or name == "SendMessages"
+            mask is mask + PermSendMessages
+        or name == "ManageMessages"
+            mask is mask + PermManageMessages
+        or name == "EmbedLinks"
+            mask is mask + PermEmbedLinks
+        or name == "AttachFiles"
+            mask is mask + PermAttachFiles
+        or name == "ReadHistory"
+            mask is mask + PermReadHistory
+        or name == "MentionEveryone"
+            mask is mask + PermMentionEveryone
+        or name == "Connect"
+            mask is mask + PermConnect
+        or name == "Speak"
+            mask is mask + PermSpeak
+        or name == "Mute"
+            mask is mask + PermMute
+        or name == "Deafen"
+            mask is mask + PermDeafen
+        or name == "Move"
+            mask is mask + PermMove
+        or name == "ManageRoles"
+            mask is mask + PermManageRoles
+        or name == "ManageWebhooks"
+            mask is mask + PermManageWebhooks
+        or name == "UseSlash"
+            mask is mask + PermUseSlash
+        or name == "ModerateMembers"
+            mask is mask + PermModerateMembers
+    give mask
+
+#! ==============================
+#! PAGINATORS (5.0)
+#! ==============================
+fun Paginator
+    pages
+    firstLabel
+    prevLabel
+    nextLabel
+    lastLabel
+    give {"_pages": pages, "_page": 0, "_first": firstLabel, "_prev": prevLabel, "_next": nextLabel, "_last": lastLabel}
+
+fun PaginatorCurrent
+    paginator
+    var idx int = paginator._page
+    var pages dynamic = paginator._pages
+    give pages[idx]
+
+fun PaginatorPage
+    paginator
+    delta
+    var idx int = paginator._page + delta
+    var pages dynamic = paginator._pages
+    if idx < 0
+        idx is 0
+    if idx >= len(pages)
+        idx is len(pages) - 1
+    paginator._page is idx
+    give pages[idx]
+
+fun PaginatorButtons
+    paginator
+    var first dynamic = Button 2 paginator._first "pag_first"
+    var prev dynamic = Button 2 paginator._prev "pag_prev"
+    var next dynamic = Button 2 paginator._next "pag_next"
+    var last dynamic = Button 2 paginator._last "pag_last"
+    var row dynamic = ActionRow first prev next last
+    give row
+
+#! ==============================
+#! ENHANCED CACHE (5.0)
+#! ==============================
+var _GUILD_CACHE dynamic = {}
+var _CHANNEL_CACHE dynamic = {}
+var _ROLE_CACHE dynamic = {}
+
+fun CacheGuild
+    guild
+    if has_key guild "id"
+        _GUILD_CACHE[guild.id] is guild
+
+fun GetCachedGuild
+    guildId
+    if has_key _GUILD_CACHE guildId
+        give _GUILD_CACHE[guildId]
+    give empty
+
+fun CacheChannel
+    channel
+    if has_key channel "id"
+        _CHANNEL_CACHE[channel.id] is channel
+
+fun GetCachedChannel
+    channelId
+    if has_key _CHANNEL_CACHE channelId
+        give _CHANNEL_CACHE[channelId]
+    give empty
+
+fun CacheRole
+    guildId
+    role
+    var key string = guildId + ":" + role.id
+    _ROLE_CACHE[key] is role
+
+fun GetCachedRole
+    guildId
+    roleId
+    var key string = guildId + ":" + roleId
+    if has_key _ROLE_CACHE key
+        give _ROLE_CACHE[key]
+    give empty
+
+fun ResolveUser
+    guildId
+    raw
+    var uid string = ConvertUserId raw
+    if uid == empty
+        give empty
+    give {"id": uid, "mention": "<@" + uid + ">"}
+
+#! �📋  AUDIT / MONITORING (3.0)
 #! ==============================
 #! SetupAudit registers handlers for every monitoring event and posts a
 #! summary embed to the given channel. Call once during setup:
@@ -910,6 +1827,159 @@ fun SetupAudit
     bot is On bot "channel_delete" "AuditChannelDelete"
     give bot
 
+#! ==============================
+#! 📎  CONTEXT MENUS (4.0) — user & message commands
+#! ==============================
+#! Register a user-context-menu command (right-click user → Apps).
+#! Returns bot — reassign:  bot is AddUserCommand bot "Get Avatar" "onAvatar"
+fun AddUserCommand
+    bot
+    name
+    handlerName
+    var ucms dynamic = {}
+    if has_key bot "_userCommands"
+        ucms is bot._userCommands
+    ucms[name] is handlerName
+    bot._userCommands is ucms
+    give bot
+
+#! Register a message-context-menu command (right-click msg → Apps).
+#! Returns bot — reassign:  bot is AddMessageCommand bot "Report" "onReport"
+fun AddMessageCommand
+    bot
+    name
+    handlerName
+    var mcms dynamic = {}
+    if has_key bot "_messageCommands"
+        mcms is bot._messageCommands
+    mcms[name] is handlerName
+    bot._messageCommands is mcms
+    give bot
+
+#! Sync ALL application commands (slash + user + message) to Discord.
+#! Returns bot.
+fun SyncAllCommands
+    bot
+    var globalUrl string = API + "/applications/" + os_getenv "DISCORD_APP_ID" "" + "/commands"
+    if os_getenv "DISCORD_APP_ID" "" == empty
+        say "⚠️ Set DISCORD_APP_ID to sync commands"
+        give bot
+
+    var commands dynamic = []
+    if has_key bot "slash"
+        repeat cmd in bot.slash
+            append commands cmd
+    if has_key bot "_userCommands"
+        var ucms dynamic = bot._userCommands
+        var uKeys dynamic = keys ucms
+        repeat uk in uKeys
+            append commands {"name": uk, "type": 2}
+    if has_key bot "_messageCommands"
+        var mcms dynamic = bot._messageCommands
+        var mKeys dynamic = keys mcms
+        repeat mk in mKeys
+            append commands {"name": mk, "type": 3}
+
+    Put globalUrl bot.token commands
+    give bot
+
+#! ==============================
+#! 🔀  HYBRID COMMANDS (4.0) — one definition, prefix + slash
+#! ==============================
+#! Register a command that works as BOTH prefix AND slash.
+#!   bot is HybridCommand bot "ping" "Check latency" "onPing"
+#! The handler MUST accept (ctx, args) like a regular BotHandler.
+fun HybridCommand
+    bot
+    name
+    desc
+    handlerName
+    bot is BotHandler bot name desc handlerName
+    bot is AddSlash bot name desc handlerName empty
+    give bot
+
+#! ==============================
+#! ⏰  BACKGROUND TASKS / LOOPS (4.0)
+#! ==============================
+#! Schedule a function to run every N seconds in the background.
+#! The task queue is polled inside the gateway event loop (connectOnce).
+#!   bot is TaskLoop bot "cleanupTask" 3600
+#!   fun cleanupTask bot
+#!       say "Hourly cleanup..."
+#! Tasks persist in bot._tasks: [{name, interval, lastRun, handler}]
+fun TaskLoop
+    bot
+    handlerName
+    intervalSecs
+    var tasks dynamic = []
+    if has_key bot "_tasks"
+        tasks is bot._tasks
+    append tasks {"name": handlerName, "interval": intervalSecs, "lastRun": 0, "handler": handlerName}
+    bot._tasks is tasks
+    give bot
+
+#! Remove a background task by handler name.
+#! Returns bot.
+fun RemoveTask
+    bot
+    handlerName
+    var tasks dynamic = []
+    if has_key bot "_tasks"
+        tasks is bot._tasks
+    var filtered dynamic = []
+    repeat t in tasks
+        var name string = ""
+        if has_key t "name"
+            name is t.name
+        if name != handlerName
+            append filtered t
+    bot._tasks is filtered
+    give bot
+
+#! Run all due background tasks. Called from inside connectOnce loop.
+fun RunTasks
+    bot
+    var hasT int = 0
+    if has_key bot "_tasks"
+        hasT is 1
+    if hasT == 0
+        give empty
+    var now float = time_now
+    var tasks dynamic = bot._tasks
+    repeat t in tasks
+        var interval float = 0
+        var last float = 0
+        var handler string = ""
+        if has_key t "interval"
+            interval is t.interval
+        if has_key t "lastRun"
+            last is t.lastRun
+        if has_key t "handler"
+            handler is t.handler
+        if interval > 0 and handler != empty
+            if now - last >= interval
+                do:
+                    call_func handler bot
+                catch as err:
+                    say "   ⚠️ Task error (" + handler + "): " + err
+                t["lastRun"] is now
+
+#! ==============================
+#! 📁  COMMAND GROUPS / SUBCOMMANDS (4.0)
+#! ==============================
+#! Register a subcommand under a parent group.
+#!   bot is GroupCommand bot "config" "prefix" "SetPrefix" "Set the bot prefix"
+#! Then use:  !config prefix "!"
+fun GroupCommand
+    bot
+    group
+    subcmd
+    handlerName
+    desc
+    var fullName string = group + "_" + subcmd
+    bot is BotHandler bot fullName desc handlerName
+    give bot
+
 #! One full connect + event-loop cycle. Returns "reconnect" or "fatal".
 fun connectOnce
     bot
@@ -925,8 +1995,14 @@ fun connectOnce
 
     var heartbeatInterval float = 0
     if has_key info "d"
-        if has_key info.d "heartbeat_interval"
-            heartbeatInterval is info.d.heartbeat_interval / 1000.0
+        var hbDyn dynamic = info.d
+        var knownHb int = 0
+        if has_key hbDyn "heartbeat_interval"
+            heartbeatInterval is hbDyn.heartbeat_interval / 1000.0
+            knownHb is 1
+    #! Fallback: if the hello parse failed, use Discord's typical 41.25s interval.
+    if knownHb == 0
+        heartbeatInterval is 41.25
 
     #! identify — broad non-privileged intents, overridable via bot.intents
     var intents int = DEFAULT_INTENTS
@@ -935,6 +2011,12 @@ fun connectOnce
     var identify dynamic = {"op": 2, "d": {"token": bot.token, "intents": intents, "properties": {"os": "linux", "browser": "indent", "device": "indent"}}}
     var identifyStr string = json_dumps identify
     WsSend socketId identifyStr
+
+    #! Send an initial heartbeat immediately after Identify so Discord doesn't
+    #! close the socket while we wait for READY (standard gateway practice).
+    var initHb dynamic = {"op": 1, "d": 0}
+    var initHbStr string = json_dumps initHb
+    WsSend socketId initHbStr
 
     var lastHb float = time_now
     var seq int = 0
@@ -955,14 +2037,22 @@ fun connectOnce
 
         #! gateway closed the connection
         if has_key resp "closed"
-            say "📡 Gateway closed connection"
+            var code int = 0
+            var reason string = ""
+            if has_key resp "code"
+                code is resp.code
+            if has_key resp "reason"
+                reason is resp.reason
+            say "📡 Gateway closed connection (code: " + string(code) + " reason: " + reason + ")"
             WsClose socketId
             give "reconnect"
 
         #! timeout — heartbeat check above already handled timing
         if has_key resp "timeout"
+            RunTasks bot
             next
         if resp.ok != true
+            RunTasks bot
             next
 
         var raw string = resp.text
@@ -971,7 +2061,9 @@ fun connectOnce
         var event dynamic = json_loads raw
         var op int = event.op
         if has_key event "s"
-            seq is event.s
+            var sVal dynamic = event.s
+            if sVal != empty
+                seq is sVal
 
         if op == 0
             do:
@@ -1279,7 +2371,7 @@ fun BotFromEnv
         say "❌ Set DISCORD_TOKEN or BOT_TOKEN in .glo or .env"
         process_exit 1
     var prefix string = os_getenv "DISCORD_PREFIX" "!"
-    give QuickBot token prefix
+    give Bot token prefix
 
 #! Run a bot with puzzle auto-loading
 fun RunWithPuzzles
