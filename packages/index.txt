@@ -13,7 +13,6 @@ cookie|./cookie.ind|a47a6e7edf6df9b0b54804f18910c180214bfc2e0d7b78b40a46e71d3a5b
 counter|./counter.ind|2004ea2e2bd066e1a1dec8b8421e8b404af3e33f034b8b6fa7d2d921d4ea20e7|Count occurrences, most-common items
 csv|./csv.ind|6c76ad8c74acd614d67ff8fc63d0dcab2bdba6e0241fe17a62d6e5349c6bc5ea|CSV parsing and generation
 diff|./diff.ind|c5e0e996dbd5648adb91a4aee174c815646915aeb5c643f41edb95719b9a7509|Line-based diff (LCS) and similarity
-discord|./discord.ind|1ed798075ab8163a480a986a9b9be038f79c2979ba9e789a911ac4474571ec8e|Discord bot library 6.0 — production Bot API (Bot/Command/Ready/Message/Start), slash commands, checks, cooldowns, modals, paginators, voice, audit log, puzzles
 env|./env.ind|6de2724f633804bc5b33c1a62defd5960c15c9b02ad96ff92230715cd4d19cc7|.env file loader
 filelock|./filelock.ind|ea5a271ae425c1df08a85927b231588521fc3325424c3445c5553a4e352d8655|Simple file-based locking
 fraction|./fraction.ind|9fcd637e40f106810098eaa39f2d58fde57f65f415bdd5e1fccfeee4209049ee|Fraction arithmetic (rational numbers)
@@ -48,3 +47,5 @@ url|./url.ind|fe93f04564d6dc0da76f2ddd5431c3546f603cf9cec4676bf24c30eb30fc3706|U
 vector|./vector.ind|f8f06a65e606ab902f17360ffb4e5f42392402749a909080008751aab52567cf|Vector math (add, dot, magnitude, normalize)
 xml|./xml.ind|3369e360774a3cdf39fafbc102aedbd1fe08eee03812cbf8e57e9ea8491d1af7|Minimal XML tag parser
 yaml|./yaml.ind|5504ee7730870ead90f4fdb8b133726755da12010b1eed2bba5a7145210edf6f|Minimal YAML-subset parser
+yaml|./yaml.ind|5504ee7730870ead90f4fdb8b133726755da12010b1eed2bba5a7145210edf6f|Minimal YAML-subset parser
+discord|./discord.ind|8d92a9943b7838f4e52f055ec0a8289a5e2f32e689488df51f118d5ddbdd12d8|Indent Discord bot library 6.6 — async REST, non-blocking handlers
