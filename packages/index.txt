@@ -1,5 +1,4 @@
 # name|source|sha256|description
-ai|./ai.ind|093139c0ba5fcef50a67983d2840dba65c8bea5b39256ed64a2b49858e02c876|AI assistant package (OpenAI-native, like Python openai SDK) — Chat/Ask/Embed/EmbedMany/Models/Similarity/Search; robust: retries, error handling, GetLastError; works with real OpenAI (SetApiKey) or local Ollama
 agame|./agame.ind|70a8a23c6b385415b801e084cc61f00dc38b6e43aeb055139225a8ef99bc3533|2D game helper API (compat shim — merged into ingame 2.0: math, entities, collision, tilemaps)
 ingame|./ingame.ind|01d04e44aa853eb9bff56297c879dc0c28372e74dd30c05c6b4d32daf97f2003|InGame 2.0 — PyGame-style 2D game framework; agame merged in: camera, tilemaps (MakeTilemap/DrawTilemap), sprites (DrawSprite), physics (MoveInMap/StepPhysics), ellipse/arc/rotated rects
 ansi|./ansi.ind|f6644065ecc258bbd8a49df167000c422bcd4479fd66e45aa8559b08c8736bef|ANSI terminal color codes
@@ -50,3 +49,5 @@ yaml|./yaml.ind|5504ee7730870ead90f4fdb8b133726755da12010b1eed2bba5a7145210edf6f
 yaml|./yaml.ind|5504ee7730870ead90f4fdb8b133726755da12010b1eed2bba5a7145210edf6f|Minimal YAML-subset parser
 discord|./discord.ind|8d92a9943b7838f4e52f055ec0a8289a5e2f32e689488df51f118d5ddbdd12d8|Indent Discord bot library 6.6 — async REST, non-blocking handlers
 debug|./debug.ind|8412698f43b1d8cc9ff18cb5f0f2ad03f66064c8986ceaaec7cb83ca661039e5|Colored debug logging: warn (yellow), error (red), success (green), info (cyan) — built on the native colored builtin
+debug|./debug.ind|8412698f43b1d8cc9ff18cb5f0f2ad03f66064c8986ceaaec7cb83ca661039e5|Colored debug logging: warn (yellow), error (red), success (green), info (cyan) — built on the native colored builtin
+ai|./ai.ind|fac6f686cb540ff1cb21baaae0608e89a6db391d14dd7c9c054a3f90f65f455a|Open-AI Compatible Inference in Indent.
