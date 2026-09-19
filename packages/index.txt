@@ -50,3 +50,5 @@ yaml|./yaml.ind|5504ee7730870ead90f4fdb8b133726755da12010b1eed2bba5a7145210edf6f
 discord|./discord.ind|8d92a9943b7838f4e52f055ec0a8289a5e2f32e689488df51f118d5ddbdd12d8|Indent Discord bot library 6.6 — async REST, non-blocking handlers
 debug|./debug.ind|8412698f43b1d8cc9ff18cb5f0f2ad03f66064c8986ceaaec7cb83ca661039e5|Colored debug logging: warn (yellow), error (red), success (green), info (cyan) — built on the native colored builtin
 debug|./debug.ind|8412698f43b1d8cc9ff18cb5f0f2ad03f66064c8986ceaaec7cb83ca661039e5|Colored debug logging: warn (yellow), error (red), success (green), info (cyan) — built on the native colored builtin
+debug|./debug.ind|8412698f43b1d8cc9ff18cb5f0f2ad03f66064c8986ceaaec7cb83ca661039e5|Colored debug logging: warn (yellow), error (red), success (green), info (cyan) — built on the native colored builtin
+ai|./ai.ind|fac6f686cb540ff1cb21baaae0608e89a6db391d14dd7c9c054a3f90f65f455a|Open-AI Compatible Inference in Indent.
