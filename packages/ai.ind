@@ -1,5 +1,5 @@
 #! =============================================================================
-#! ai.ind 1.2 — OpenAI-native AI assistant package for Indent
+#! ai.ind 1.3 — OpenAI-native AI assistant package for Indent
 #! =============================================================================
 #!
 #! Talks to ANY OpenAI-compatible API, so it works with real OpenAI OR a local
@@ -7,11 +7,15 @@
 #!   - Local Ollama:  SetBase("http://localhost:11434/v1")  (no key needed)
 #!   - Real OpenAI:   SetBase("https://api.openai.com/v1") + SetApiKey("sk-...")
 #!
-#! v1.2: ROBUST — never crashes on transient server errors. Every call:
+#! System prompts work exactly like the OpenAI Python SDK: put a
+#! {"role":"system","content":"..."} message first in the `messages` list.
+#!
+#! v1.3: ROBUST — never crashes on transient server errors. Every call:
 #!   - checks the HTTP response (ok / status)
 #!   - parses JSON defensively (do/catch)
 #!   - guards all indexing with has_key
 #!   - retries with backoff (SetRetries)
+#!   - preserves provider error messages (for example, "Invalid API key")
 #!   - records the last error (GetLastError) and returns empty on failure
 #!
 #! Mirror of the OpenAI Python SDK surface, adapted for Indent:
@@ -81,6 +85,38 @@ fun AuthHeader
         give ""
     give "Bearer " + _apiKey
 
+#! Extract a useful provider error from an HTTP response body.
+#! OpenAI-compatible APIs usually return {"error":{"message":"..."}}, but
+#! local servers also commonly return a top-level message or detail field.
+fun _ResponseError status body
+    var fallback is "request failed (status " + string(status) + ")"
+    if len(body) == 0
+        give fallback
+
+    var parsed = empty
+    do:
+        parsed is json_loads(body)
+    catch as e:
+        var raw is trim(body)
+        give fallback + ": " + raw
+
+    if type_of(parsed) == "dict"
+        if has_key parsed "error"
+            var api_error is parsed["error"]
+            if type_of(api_error) == "dict"
+                if has_key api_error "message"
+                    give string(api_error["message"])
+                if has_key api_error "code"
+                    give string(api_error["code"])
+            give string(api_error)
+        if has_key parsed "message"
+            give string(parsed["message"])
+        if has_key parsed "detail"
+            give string(parsed["detail"])
+
+    var raw_body is trim(body)
+    give fallback + ": " + raw_body
+
 #! --- internal: safe POST JSON with retry + error capture ---
 #! Returns {"ok", "status", "data"} where data is the parsed body (or empty).
 #! Never throws. On failure sets _lastError / _lastStatus.
@@ -96,6 +132,7 @@ fun _PostJson path payload
         do:
             resp is http_post_json(_base + path, payload, AuthHeader())
         catch as e:
+            _lastError is string(e)
             resp is empty
         if type_of(resp) == "dict"
             if has_key resp "ok"
@@ -104,6 +141,8 @@ fun _PostJson path payload
                 status is resp["status"]
             if has_key resp "body"
                 body is resp["body"]
+        if not ok
+            _lastError is _ResponseError status body
         if ok
             if len(body) == 0
                 ok is false
@@ -146,6 +185,7 @@ fun _GetJson path
         do:
             resp is http_get(_base + path, AuthHeader())
         catch as e:
+            _lastError is string(e)
             resp is empty
         if type_of(resp) == "dict"
             if has_key resp "ok"
@@ -154,6 +194,8 @@ fun _GetJson path
                 status is resp["status"]
             if has_key resp "body"
                 body is resp["body"]
+        if not ok
+            _lastError is _ResponseError status body
         if ok
             if len(body) == 0
                 ok is false
